@@ -24,7 +24,7 @@ ARC = f'(node_zfs_arc_size{{{HOST}}} or node_memory_MemTotal_bytes{{{HOST}}} * 0
 APPS_MEMORY = f'(node_memory_MemTotal_bytes{{{HOST}}} - node_memory_MemAvailable_bytes{{{HOST}}} - {ARC})'
 DISKS = f'{HOST}, device=~"sd.*|nvme.*|vd.*|hd.*"'
 DISK_SERIAL = f'* on(instance, device) group_left(serial) node_disk_info{{{HOST}}}'
-FILESYSTEMS = f'{HOST}, fstype!~"tmpfs|ramfs|overlay|squashfs|nsfs|zfs|fuse.*", device!="tmpfs"'
+FILESYSTEMS = f'{HOST}, fstype!~"tmpfs|ramfs|overlay|squashfs|erofs|nsfs|zfs|fuse.*", device!="tmpfs"'
 # 1 for virtual machines, which report their hypervisor in the firmware tables, 0 for physical machines.
 # Hyper-V reports Microsoft as vendor like Surface laptops do, so it is matched by product name.
 IS_VM = (

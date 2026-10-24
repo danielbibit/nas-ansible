@@ -173,7 +173,7 @@
             {
               "datasourceUid": "Ao-uhfy7k",
               "model": {
-                "expr": "100 * node_filesystem_avail_bytes{fstype!~\"tmpfs|ramfs|overlay|squashfs|nsfs|fuse.*\"} / node_filesystem_size_bytes{fstype!~\"tmpfs|ramfs|overlay|squashfs|nsfs|fuse.*\"}",
+                "expr": "100 * node_filesystem_avail_bytes{fstype!~\"tmpfs|ramfs|overlay|squashfs|erofs|nsfs|fuse.*\"} / node_filesystem_size_bytes{fstype!~\"tmpfs|ramfs|overlay|squashfs|erofs|nsfs|fuse.*\"}",
                 "instant": true,
                 "range": false,
                 "refId": "A"

@@ -887,21 +887,21 @@
       "repeatDirection": "h",
       "targets": [
         {
-          "expr": "node_filesystem_size_bytes{instance=~\"$host\", fstype!~\"tmpfs|ramfs|overlay|squashfs|nsfs|zfs|fuse.*\", device!=\"tmpfs\"}",
+          "expr": "node_filesystem_size_bytes{instance=~\"$host\", fstype!~\"tmpfs|ramfs|overlay|squashfs|erofs|nsfs|zfs|fuse.*\", device!=\"tmpfs\"}",
           "format": "table",
           "instant": true,
           "range": false,
           "refId": ""
         },
         {
-          "expr": "node_filesystem_avail_bytes{instance=~\"$host\", fstype!~\"tmpfs|ramfs|overlay|squashfs|nsfs|zfs|fuse.*\", device!=\"tmpfs\"}",
+          "expr": "node_filesystem_avail_bytes{instance=~\"$host\", fstype!~\"tmpfs|ramfs|overlay|squashfs|erofs|nsfs|zfs|fuse.*\", device!=\"tmpfs\"}",
           "format": "table",
           "instant": true,
           "range": false,
           "refId": ""
         },
         {
-          "expr": "100 * (1 - node_filesystem_avail_bytes{instance=~\"$host\", fstype!~\"tmpfs|ramfs|overlay|squashfs|nsfs|zfs|fuse.*\", device!=\"tmpfs\"} / node_filesystem_size_bytes{instance=~\"$host\", fstype!~\"tmpfs|ramfs|overlay|squashfs|nsfs|zfs|fuse.*\", device!=\"tmpfs\"})",
+          "expr": "100 * (1 - node_filesystem_avail_bytes{instance=~\"$host\", fstype!~\"tmpfs|ramfs|overlay|squashfs|erofs|nsfs|zfs|fuse.*\", device!=\"tmpfs\"} / node_filesystem_size_bytes{instance=~\"$host\", fstype!~\"tmpfs|ramfs|overlay|squashfs|erofs|nsfs|zfs|fuse.*\", device!=\"tmpfs\"})",
           "format": "table",
           "instant": true,
           "range": false,

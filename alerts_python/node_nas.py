@@ -1,6 +1,6 @@
 from _common import prometheus_rule, encode_group
 
-FILESYSTEM_FILTER = 'fstype!~"tmpfs|ramfs|overlay|squashfs|nsfs|fuse.*"'
+FILESYSTEM_FILTER = 'fstype!~"tmpfs|ramfs|overlay|squashfs|erofs|nsfs|fuse.*"'
 
 rules = [
     prometheus_rule(
