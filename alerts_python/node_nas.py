@@ -6,7 +6,8 @@ rules = [
     prometheus_rule(
         uid='node_target_down',
         title='Scrape target down',
-        query='up',
+        # Hosts that are often off, like a gaming PC, are labelled intermittent on their target
+        query='up{intermittent!="true"}',
         operator='lt',
         threshold=1,
         for_='2m',

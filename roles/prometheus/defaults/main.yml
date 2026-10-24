@@ -9,4 +9,5 @@ prometheus_hass_target: "yourhassdomain.com"
 prometheus_public: false
 
 # windows_exporter hosts, e.g. [{instance: desktop, address: "100.x.y.z:9182"}]
+# Set intermittent: true on hosts that are often off, the scrape target down alert skips them
 prometheus_windows_targets: []

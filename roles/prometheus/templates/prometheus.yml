@@ -35,5 +35,8 @@ scrape_configs:
       - targets: ['{{ target.address }}']
         labels:
           instance: '{{ target.instance }}'
+{% if target.intermittent | default(false) %}
+          intermittent: 'true'
+{% endif %}
 {% endfor %}
 {% endif %}

@@ -23,7 +23,7 @@
             {
               "datasourceUid": "Ao-uhfy7k",
               "model": {
-                "expr": "up",
+                "expr": "up{intermittent!=\"true\"}",
                 "instant": true,
                 "range": false,
                 "refId": "A"
