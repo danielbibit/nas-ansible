@@ -1,0 +1,1286 @@
+{
+  "annotations": {},
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": "single",
+  "panels": [
+    {
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 0
+      },
+      "id": 0,
+      "panels": [],
+      "title": "Overview",
+      "type": "row"
+    },
+    {
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "fixedColor": "blue",
+            "mode": "fixed"
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 0,
+        "y": 1
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "percentChangeColorMode": "standard",
+        "reduceOptions": {
+          "calcs": []
+        },
+        "showPercentChange": false,
+        "textMode": "name",
+        "wideLayout": true
+      },
+      "repeatDirection": "h",
+      "targets": [
+        {
+          "expr": "windows_os_info{instance=~\"$host\"}",
+          "instant": true,
+          "legendFormat": "{{product}} {{build_number}}",
+          "range": false,
+          "refId": ""
+        }
+      ],
+      "title": "OS",
+      "transparent": false,
+      "type": "stat"
+    },
+    {
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "fixedColor": "green",
+            "mode": "fixed"
+          },
+          "unit": "dtdhms"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 3,
+        "x": 4,
+        "y": 1
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "percentChangeColorMode": "standard",
+        "reduceOptions": {
+          "calcs": []
+        },
+        "showPercentChange": false,
+        "textMode": "auto",
+        "wideLayout": true
+      },
+      "repeatDirection": "h",
+      "targets": [
+        {
+          "expr": "time() - windows_system_boot_time_timestamp{instance=~\"$host\"}",
+          "instant": true,
+          "range": false,
+          "refId": ""
+        }
+      ],
+      "title": "Uptime",
+      "transparent": false,
+      "type": "stat"
+    },
+    {
+      "fieldConfig": {
+        "defaults": {
+          "max": 100.0,
+          "min": 0.0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": 0
+              },
+              {
+                "color": "yellow",
+                "value": 70
+              },
+              {
+                "color": "red",
+                "value": 90
+              }
+            ]
+          },
+          "unit": "percent"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 3,
+        "x": 7,
+        "y": 1
+      },
+      "repeatDirection": "h",
+      "targets": [
+        {
+          "expr": "100 * (1 - avg(rate(windows_cpu_time_seconds_total{mode=\"idle\", instance=~\"$host\"}[5m])))",
+          "instant": true,
+          "range": false,
+          "refId": ""
+        }
+      ],
+      "title": "CPU Usage",
+      "transparent": false,
+      "type": "gauge"
+    },
+    {
+      "description": "Standby cache is counted as available, Windows releases it under pressure",
+      "fieldConfig": {
+        "defaults": {
+          "max": 100.0,
+          "min": 0.0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": 0
+              },
+              {
+                "color": "yellow",
+                "value": 80
+              },
+              {
+                "color": "red",
+                "value": 90
+              }
+            ]
+          },
+          "unit": "percent"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 3,
+        "x": 10,
+        "y": 1
+      },
+      "repeatDirection": "h",
+      "targets": [
+        {
+          "expr": "100 * (windows_memory_physical_total_bytes{instance=~\"$host\"} - windows_memory_available_bytes{instance=~\"$host\"}) / windows_memory_physical_total_bytes{instance=~\"$host\"}",
+          "instant": true,
+          "range": false,
+          "refId": ""
+        }
+      ],
+      "title": "Memory Usage",
+      "transparent": false,
+      "type": "gauge"
+    },
+    {
+      "description": "Busiest engine of the busiest GPU, like Task Manager",
+      "fieldConfig": {
+        "defaults": {
+          "max": 100.0,
+          "min": 0.0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": 0
+              },
+              {
+                "color": "yellow",
+                "value": 70
+              },
+              {
+                "color": "red",
+                "value": 90
+              }
+            ]
+          },
+          "unit": "percent"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 3,
+        "x": 13,
+        "y": 1
+      },
+      "repeatDirection": "h",
+      "targets": [
+        {
+          "expr": "max(sum by (instance, luid, device_id, phys, eng) (rate(windows_gpu_engine_time_seconds_total{instance=~\"$host\"}[5m]))) * 100",
+          "instant": true,
+          "range": false,
+          "refId": ""
+        }
+      ],
+      "title": "GPU Usage",
+      "transparent": false,
+      "type": "gauge"
+    },
+    {
+      "fieldConfig": {
+        "defaults": {
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": 0
+              },
+              {
+                "color": "yellow",
+                "value": 21474836480
+              },
+              {
+                "color": "green",
+                "value": 53687091200
+              }
+            ]
+          },
+          "unit": "bytes"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 3,
+        "x": 16,
+        "y": 1
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "percentChangeColorMode": "standard",
+        "reduceOptions": {
+          "calcs": []
+        },
+        "showPercentChange": false,
+        "textMode": "auto",
+        "wideLayout": true
+      },
+      "repeatDirection": "h",
+      "targets": [
+        {
+          "expr": "windows_logical_disk_free_bytes{volume=\"C:\", instance=~\"$host\"}",
+          "instant": true,
+          "range": false,
+          "refId": ""
+        }
+      ],
+      "title": "C: Free",
+      "transparent": false,
+      "type": "stat"
+    },
+    {
+      "fieldConfig": {
+        "defaults": {
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": 0
+              },
+              {
+                "color": "yellow",
+                "value": 75
+              },
+              {
+                "color": "red",
+                "value": 85
+              }
+            ]
+          },
+          "unit": "celsius"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 2,
+        "x": 19,
+        "y": 1
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "percentChangeColorMode": "standard",
+        "reduceOptions": {
+          "calcs": []
+        },
+        "showPercentChange": false,
+        "textMode": "auto",
+        "wideLayout": true
+      },
+      "repeatDirection": "h",
+      "targets": [
+        {
+          "expr": "max(windows_gpu_temperature_celsius{instance=~\"$host\"})",
+          "instant": true,
+          "range": false,
+          "refId": ""
+        }
+      ],
+      "title": "GPU Temp",
+      "transparent": false,
+      "type": "stat"
+    },
+    {
+      "description": "Services set to start automatically that are not running, listed in the System row",
+      "fieldConfig": {
+        "defaults": {
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": 0
+              },
+              {
+                "color": "yellow",
+                "value": 1
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 3,
+        "x": 21,
+        "y": 1
+      },
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "percentChangeColorMode": "standard",
+        "reduceOptions": {
+          "calcs": []
+        },
+        "showPercentChange": false,
+        "textMode": "auto",
+        "wideLayout": true
+      },
+      "repeatDirection": "h",
+      "targets": [
+        {
+          "expr": "count(windows_service_start_mode{start_mode=\"auto\", instance=~\"$host\"} == 1 unless on(instance, service) windows_service_state{state=\"running\", instance=~\"$host\"} == 1) or vector(0)",
+          "instant": true,
+          "range": false,
+          "refId": ""
+        }
+      ],
+      "title": "Stopped Services",
+      "transparent": false,
+      "type": "stat"
+    },
+    {
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 5
+      },
+      "id": 0,
+      "panels": [],
+      "title": "CPU",
+      "type": "row"
+    },
+    {
+      "description": "privileged is kernel time, dpc and interrupt are time spent servicing drivers",
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "fillOpacity": 30,
+            "stacking": {
+              "mode": "normal"
+            }
+          },
+          "max": 100.0,
+          "min": 0.0,
+          "unit": "percent"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 12,
+        "x": 0,
+        "y": 6
+      },
+      "repeatDirection": "h",
+      "targets": [
+        {
+          "expr": "sum by (mode) (rate(windows_cpu_time_seconds_total{mode!=\"idle\", instance=~\"$host\"}[$__rate_interval])) * 100 / scalar(windows_cpu_logical_processor{instance=~\"$host\"})",
+          "interval": "1m",
+          "legendFormat": "{{mode}}",
+          "refId": ""
+        }
+      ],
+      "title": "CPU Usage by Mode",
+      "transparent": false,
+      "type": "timeseries"
+    },
+    {
+      "description": "Threads ready to run but waiting for a CPU, divided by the number of CPUs, above 1 means tasks are waiting",
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 2,
+          "min": 0.0
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 6,
+        "x": 12,
+        "y": 6
+      },
+      "repeatDirection": "h",
+      "targets": [
+        {
+          "expr": "windows_system_processor_queue_length{instance=~\"$host\"} / scalar(windows_cpu_logical_processor{instance=~\"$host\"})",
+          "interval": "1m",
+          "legendFormat": "queue",
+          "refId": ""
+        }
+      ],
+      "title": "Processor Queue per CPU",
+      "transparent": false,
+      "type": "timeseries"
+    },
+    {
+      "fieldConfig": {
+        "defaults": {
+          "min": 0.0,
+          "unit": "hertz"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 6,
+        "x": 18,
+        "y": 6
+      },
+      "repeatDirection": "h",
+      "targets": [
+        {
+          "expr": "avg(windows_cpu_core_frequency_hertz{instance=~\"$host\"})",
+          "interval": "1m",
+          "legendFormat": "average",
+          "refId": ""
+        },
+        {
+          "expr": "max(windows_cpu_core_frequency_hertz{instance=~\"$host\"})",
+          "interval": "1m",
+          "legendFormat": "max",
+          "refId": ""
+        }
+      ],
+      "title": "CPU Frequency",
+      "transparent": false,
+      "type": "timeseries"
+    },
+    {
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 15
+      },
+      "id": 0,
+      "panels": [],
+      "title": "Memory",
+      "type": "row"
+    },
+    {
+      "description": "Available includes standby cache that can be reclaimed",
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "fillOpacity": 30,
+            "stacking": {
+              "mode": "normal"
+            }
+          },
+          "min": 0.0,
+          "unit": "bytes"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 12,
+        "x": 0,
+        "y": 16
+      },
+      "repeatDirection": "h",
+      "targets": [
+        {
+          "expr": "(windows_memory_physical_total_bytes{instance=~\"$host\"} - windows_memory_available_bytes{instance=~\"$host\"})",
+          "interval": "1m",
+          "legendFormat": "used",
+          "refId": ""
+        },
+        {
+          "expr": "windows_memory_available_bytes{instance=~\"$host\"}",
+          "interval": "1m",
+          "legendFormat": "available",
+          "refId": ""
+        }
+      ],
+      "title": "Memory",
+      "transparent": false,
+      "type": "timeseries"
+    },
+    {
+      "description": "Memory promised to processes, reaching the limit means allocations fail or the page file grows",
+      "fieldConfig": {
+        "defaults": {
+          "min": 0.0,
+          "unit": "bytes"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 6,
+        "x": 12,
+        "y": 16
+      },
+      "repeatDirection": "h",
+      "targets": [
+        {
+          "expr": "windows_memory_committed_bytes{instance=~\"$host\"}",
+          "interval": "1m",
+          "legendFormat": "committed",
+          "refId": ""
+        },
+        {
+          "expr": "windows_memory_commit_limit_bytes{instance=~\"$host\"}",
+          "interval": "1m",
+          "legendFormat": "limit",
+          "refId": ""
+        }
+      ],
+      "title": "Committed Memory",
+      "transparent": false,
+      "type": "timeseries"
+    },
+    {
+      "description": "Pages read from and written to the page file, sustained reads mean memory is short",
+      "fieldConfig": {
+        "defaults": {
+          "min": 0.0,
+          "unit": "iops"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 6,
+        "x": 18,
+        "y": 16
+      },
+      "repeatDirection": "h",
+      "targets": [
+        {
+          "expr": "rate(windows_memory_swap_page_reads_total{instance=~\"$host\"}[$__rate_interval])",
+          "interval": "1m",
+          "legendFormat": "reads",
+          "refId": ""
+        },
+        {
+          "expr": "rate(windows_memory_swap_page_writes_total{instance=~\"$host\"}[$__rate_interval])",
+          "interval": "1m",
+          "legendFormat": "writes",
+          "refId": ""
+        }
+      ],
+      "title": "Paging",
+      "transparent": false,
+      "type": "timeseries"
+    },
+    {
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 25
+      },
+      "id": 0,
+      "panels": [],
+      "title": "GPU",
+      "type": "row"
+    },
+    {
+      "description": "Needs the gpu collector, sensors need WDDM 2.4 and driver support",
+      "fieldConfig": {
+        "defaults": {
+          "max": 100.0,
+          "min": 0.0,
+          "unit": "percent"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 12,
+        "x": 0,
+        "y": 26
+      },
+      "repeatDirection": "h",
+      "targets": [
+        {
+          "expr": "max by (instance, luid, device_id, engtype) (sum by (instance, luid, device_id, phys, eng, engtype) (rate(windows_gpu_engine_time_seconds_total{instance=~\"$host\"}[$__rate_interval]))) * 100 * on(instance, luid, device_id) group_left(name) group by (instance, luid, device_id, name) (windows_gpu_info{instance=~\"$host\"})",
+          "interval": "1m",
+          "legendFormat": "{{name}} {{engtype}}",
+          "refId": ""
+        }
+      ],
+      "title": "GPU Usage by Engine",
+      "transparent": false,
+      "type": "timeseries"
+    },
+    {
+      "description": "Dedicated is the card memory, shared is system memory used by the GPU",
+      "fieldConfig": {
+        "defaults": {
+          "min": 0.0,
+          "unit": "bytes"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 12,
+        "x": 12,
+        "y": 26
+      },
+      "repeatDirection": "h",
+      "targets": [
+        {
+          "expr": "sum by (instance, luid, device_id) (windows_gpu_adapter_memory_dedicated_bytes{instance=~\"$host\"}) * on(instance, luid, device_id) group_left(name) group by (instance, luid, device_id, name) (windows_gpu_info{instance=~\"$host\"})",
+          "interval": "1m",
+          "legendFormat": "{{name}} dedicated",
+          "refId": ""
+        },
+        {
+          "expr": "sum by (instance, luid, device_id) (windows_gpu_adapter_memory_shared_bytes{instance=~\"$host\"}) * on(instance, luid, device_id) group_left(name) group by (instance, luid, device_id, name) (windows_gpu_info{instance=~\"$host\"})",
+          "interval": "1m",
+          "legendFormat": "{{name}} shared",
+          "refId": ""
+        },
+        {
+          "expr": "windows_gpu_dedicated_video_memory_size_bytes{instance=~\"$host\"} * on(instance, luid, device_id) group_left(name) group by (instance, luid, device_id, name) (windows_gpu_info{instance=~\"$host\"})",
+          "interval": "1m",
+          "legendFormat": "{{name}} dedicated total",
+          "refId": ""
+        }
+      ],
+      "title": "GPU Memory",
+      "transparent": false,
+      "type": "timeseries"
+    },
+    {
+      "fieldConfig": {
+        "defaults": {
+          "unit": "celsius"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 6,
+        "x": 0,
+        "y": 35
+      },
+      "repeatDirection": "h",
+      "targets": [
+        {
+          "expr": "windows_gpu_temperature_celsius{instance=~\"$host\"} * on(instance, luid, device_id) group_left(name) group by (instance, luid, device_id, name) (windows_gpu_info{instance=~\"$host\"})",
+          "interval": "1m",
+          "legendFormat": "{{name}}",
+          "refId": ""
+        },
+        {
+          "expr": "windows_gpu_temperature_warning_celsius{instance=~\"$host\"} * on(instance, luid, device_id) group_left(name) group by (instance, luid, device_id, name) (windows_gpu_info{instance=~\"$host\"})",
+          "interval": "1m",
+          "legendFormat": "{{name}} throttle",
+          "refId": ""
+        }
+      ],
+      "title": "GPU Temperature",
+      "transparent": false,
+      "type": "timeseries"
+    },
+    {
+      "description": "Power draw as a share of the card TDP",
+      "fieldConfig": {
+        "defaults": {
+          "min": 0.0,
+          "unit": "percent"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 6,
+        "x": 6,
+        "y": 35
+      },
+      "repeatDirection": "h",
+      "targets": [
+        {
+          "expr": "windows_gpu_power_usage_ratio{instance=~\"$host\"} * 100 * on(instance, luid, device_id) group_left(name) group by (instance, luid, device_id, name) (windows_gpu_info{instance=~\"$host\"})",
+          "interval": "1m",
+          "legendFormat": "{{name}}",
+          "refId": ""
+        }
+      ],
+      "title": "GPU Power",
+      "transparent": false,
+      "type": "timeseries"
+    },
+    {
+      "fieldConfig": {
+        "defaults": {
+          "min": 0.0,
+          "unit": "hertz"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 6,
+        "x": 12,
+        "y": 35
+      },
+      "repeatDirection": "h",
+      "targets": [
+        {
+          "expr": "windows_gpu_engine_frequency_hertz{instance=~\"$host\"} * on(instance, luid, device_id) group_left(name) group by (instance, luid, device_id, name) (windows_gpu_info{instance=~\"$host\"})",
+          "interval": "1m",
+          "legendFormat": "{{name}} engine {{eng}}",
+          "refId": ""
+        },
+        {
+          "expr": "windows_gpu_memory_frequency_hertz{instance=~\"$host\"} * on(instance, luid, device_id) group_left(name) group by (instance, luid, device_id, name) (windows_gpu_info{instance=~\"$host\"})",
+          "interval": "1m",
+          "legendFormat": "{{name}} memory",
+          "refId": ""
+        }
+      ],
+      "title": "GPU Clocks",
+      "transparent": false,
+      "type": "timeseries"
+    },
+    {
+      "fieldConfig": {
+        "defaults": {
+          "min": 0.0,
+          "unit": "rotrpm"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 6,
+        "x": 18,
+        "y": 35
+      },
+      "repeatDirection": "h",
+      "targets": [
+        {
+          "expr": "windows_gpu_fan_speed_rpm{instance=~\"$host\"} * on(instance, luid, device_id) group_left(name) group by (instance, luid, device_id, name) (windows_gpu_info{instance=~\"$host\"})",
+          "interval": "1m",
+          "legendFormat": "{{name}}",
+          "refId": ""
+        }
+      ],
+      "title": "GPU Fan",
+      "transparent": false,
+      "type": "timeseries"
+    },
+    {
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 43
+      },
+      "id": 0,
+      "panels": [],
+      "title": "Disks",
+      "type": "row"
+    },
+    {
+      "description": "Share of time the disk was busy, volumes on each disk are in the Volumes table",
+      "fieldConfig": {
+        "defaults": {
+          "max": 100.0,
+          "min": 0.0,
+          "unit": "percent"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 12,
+        "x": 0,
+        "y": 44
+      },
+      "repeatDirection": "h",
+      "targets": [
+        {
+          "expr": "clamp_min(100 * (1 - rate(windows_physical_disk_idle_seconds_total{instance=~\"$host\"}[$__rate_interval])), 0)",
+          "interval": "1m",
+          "legendFormat": "disk {{disk}}",
+          "refId": ""
+        }
+      ],
+      "title": "Disk Utilisation",
+      "transparent": false,
+      "type": "timeseries"
+    },
+    {
+      "fieldConfig": {
+        "defaults": {
+          "unit": "Bps"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 12,
+        "x": 12,
+        "y": 44
+      },
+      "repeatDirection": "h",
+      "targets": [
+        {
+          "expr": "rate(windows_physical_disk_read_bytes_total{instance=~\"$host\"}[$__rate_interval])",
+          "interval": "1m",
+          "legendFormat": "disk {{disk}} read",
+          "refId": ""
+        },
+        {
+          "expr": "-rate(windows_physical_disk_write_bytes_total{instance=~\"$host\"}[$__rate_interval])",
+          "interval": "1m",
+          "legendFormat": "disk {{disk}} write",
+          "refId": ""
+        }
+      ],
+      "title": "Disk Throughput (read + / write -)",
+      "transparent": false,
+      "type": "timeseries"
+    },
+    {
+      "fieldConfig": {
+        "defaults": {
+          "min": 0.0,
+          "unit": "s"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 12,
+        "x": 0,
+        "y": 53
+      },
+      "repeatDirection": "h",
+      "targets": [
+        {
+          "expr": "rate(windows_physical_disk_read_seconds_total{instance=~\"$host\"}[$__rate_interval]) / rate(windows_physical_disk_reads_total{instance=~\"$host\"}[$__rate_interval])",
+          "interval": "1m",
+          "legendFormat": "disk {{disk}}",
+          "refId": ""
+        }
+      ],
+      "title": "Disk Read Latency",
+      "transparent": false,
+      "type": "timeseries"
+    },
+    {
+      "fieldConfig": {
+        "defaults": {
+          "min": 0.0,
+          "unit": "s"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 12,
+        "x": 12,
+        "y": 53
+      },
+      "repeatDirection": "h",
+      "targets": [
+        {
+          "expr": "rate(windows_physical_disk_write_seconds_total{instance=~\"$host\"}[$__rate_interval]) / rate(windows_physical_disk_writes_total{instance=~\"$host\"}[$__rate_interval])",
+          "interval": "1m",
+          "legendFormat": "disk {{disk}}",
+          "refId": ""
+        }
+      ],
+      "title": "Disk Write Latency",
+      "transparent": false,
+      "type": "timeseries"
+    },
+    {
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Used"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percent"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "green",
+                      "value": null
+                    },
+                    {
+                      "color": "yellow",
+                      "value": 80
+                    },
+                    {
+                      "color": "red",
+                      "value": 90
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "mode": "basic",
+                  "type": "color-background"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 16,
+        "x": 0,
+        "y": 62
+      },
+      "repeatDirection": "h",
+      "targets": [
+        {
+          "expr": "label_replace(max by (volume) (label_join(windows_logical_disk_size_bytes{instance=~\"$host\", volume=~\"[A-Z]:\"} * on(instance, volume) group_left(volume_name) group by (instance, volume, volume_name) (windows_logical_disk_info{instance=~\"$host\", volume=~\"[A-Z]:\"}), \"volume\", \" \", \"volume\", \"volume_name\")), \"column\", \"Size\", \"\", \"\") or label_replace(max by (volume) (label_join(windows_logical_disk_free_bytes{instance=~\"$host\", volume=~\"[A-Z]:\"} * on(instance, volume) group_left(volume_name) group by (instance, volume, volume_name) (windows_logical_disk_info{instance=~\"$host\", volume=~\"[A-Z]:\"}), \"volume\", \" \", \"volume\", \"volume_name\")), \"column\", \"Available\", \"\", \"\") or label_replace(max by (volume) (label_join(100 * (1 - windows_logical_disk_free_bytes{instance=~\"$host\", volume=~\"[A-Z]:\"} / windows_logical_disk_size_bytes{instance=~\"$host\", volume=~\"[A-Z]:\"}) * on(instance, volume) group_left(volume_name) group by (instance, volume, volume_name) (windows_logical_disk_info{instance=~\"$host\", volume=~\"[A-Z]:\"}), \"volume\", \" \", \"volume\", \"volume_name\")), \"column\", \"Used\", \"\", \"\")",
+          "format": "table",
+          "instant": true,
+          "range": false,
+          "refId": "A"
+        }
+      ],
+      "title": "Volumes",
+      "transformations": [
+        {
+          "id": "groupingToMatrix",
+          "options": {
+            "columnField": "column",
+            "rowField": "volume",
+            "valueField": "Value"
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "indexByName": {
+              "Available": 2,
+              "Size": 1,
+              "Used": 3,
+              "volume\\column": 0
+            },
+            "renameByName": {
+              "volume\\column": "Volume"
+            }
+          }
+        }
+      ],
+      "transparent": false,
+      "type": "table"
+    },
+    {
+      "description": "Requests waiting on each disk",
+      "fieldConfig": {
+        "defaults": {
+          "min": 0.0
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 16,
+        "y": 62
+      },
+      "repeatDirection": "h",
+      "targets": [
+        {
+          "expr": "windows_physical_disk_requests_queued{instance=~\"$host\"}",
+          "interval": "1m",
+          "legendFormat": "disk {{disk}}",
+          "refId": ""
+        }
+      ],
+      "title": "Disk Queue",
+      "transparent": false,
+      "type": "timeseries"
+    },
+    {
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 70
+      },
+      "id": 0,
+      "panels": [],
+      "title": "Network",
+      "type": "row"
+    },
+    {
+      "fieldConfig": {
+        "defaults": {
+          "unit": "Bps"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 16,
+        "x": 0,
+        "y": 71
+      },
+      "repeatDirection": "h",
+      "targets": [
+        {
+          "expr": "rate(windows_net_bytes_sent_total{instance=~\"$host\", nic!~\"Software Loopback.*|Bluetooth.*|Hyper-V.*|Tailscale.*|WAN Miniport.*|isatap.*|Teredo.*\"}[$__rate_interval])",
+          "interval": "1m",
+          "legendFormat": "{{nic}} transmit",
+          "refId": ""
+        },
+        {
+          "expr": "-rate(windows_net_bytes_received_total{instance=~\"$host\", nic!~\"Software Loopback.*|Bluetooth.*|Hyper-V.*|Tailscale.*|WAN Miniport.*|isatap.*|Teredo.*\"}[$__rate_interval])",
+          "interval": "1m",
+          "legendFormat": "{{nic}} receive",
+          "refId": ""
+        }
+      ],
+      "title": "Network Usage (transmit + / receive -)",
+      "transparent": false,
+      "type": "timeseries"
+    },
+    {
+      "fieldConfig": {
+        "defaults": {
+          "min": 0.0,
+          "unit": "pps"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 8,
+        "x": 16,
+        "y": 71
+      },
+      "repeatDirection": "h",
+      "targets": [
+        {
+          "expr": "rate(windows_net_packets_received_errors_total{instance=~\"$host\", nic!~\"Software Loopback.*|Bluetooth.*|Hyper-V.*|Tailscale.*|WAN Miniport.*|isatap.*|Teredo.*\"}[$__rate_interval]) + rate(windows_net_packets_outbound_errors_total{instance=~\"$host\", nic!~\"Software Loopback.*|Bluetooth.*|Hyper-V.*|Tailscale.*|WAN Miniport.*|isatap.*|Teredo.*\"}[$__rate_interval])",
+          "interval": "1m",
+          "legendFormat": "{{nic}} errors",
+          "refId": ""
+        },
+        {
+          "expr": "rate(windows_net_packets_received_discarded_total{instance=~\"$host\", nic!~\"Software Loopback.*|Bluetooth.*|Hyper-V.*|Tailscale.*|WAN Miniport.*|isatap.*|Teredo.*\"}[$__rate_interval]) + rate(windows_net_packets_outbound_discarded_total{instance=~\"$host\", nic!~\"Software Loopback.*|Bluetooth.*|Hyper-V.*|Tailscale.*|WAN Miniport.*|isatap.*|Teredo.*\"}[$__rate_interval])",
+          "interval": "1m",
+          "legendFormat": "{{nic}} drops",
+          "refId": ""
+        }
+      ],
+      "title": "Network Errors and Drops",
+      "transparent": false,
+      "type": "timeseries"
+    },
+    {
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 80
+      },
+      "id": 0,
+      "panels": [],
+      "title": "System",
+      "type": "row"
+    },
+    {
+      "fieldConfig": {
+        "defaults": {
+          "min": 0.0
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 81
+      },
+      "repeatDirection": "h",
+      "targets": [
+        {
+          "expr": "windows_system_processes{instance=~\"$host\"}",
+          "interval": "1m",
+          "legendFormat": "processes",
+          "refId": ""
+        },
+        {
+          "expr": "windows_system_threads{instance=~\"$host\"}",
+          "interval": "1m",
+          "legendFormat": "threads",
+          "refId": ""
+        }
+      ],
+      "title": "Processes and Threads",
+      "transparent": false,
+      "type": "timeseries"
+    },
+    {
+      "description": "Automatic services that are not running, updaters stop on their own after checking",
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "None"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 81
+      },
+      "repeatDirection": "h",
+      "targets": [
+        {
+          "expr": "(windows_service_start_mode{start_mode=\"auto\", instance=~\"$host\"} == 1 unless on(instance, service) windows_service_state{state=\"running\", instance=~\"$host\"} == 1) * on(instance, service) group_left(display_name) group by (instance, service, display_name) (windows_service_info{instance=~\"$host\"})",
+          "format": "table",
+          "instant": true,
+          "range": false,
+          "refId": ""
+        }
+      ],
+      "title": "Stopped Services",
+      "transformations": [
+        {
+          "id": "filterFieldsByName",
+          "options": {
+            "include": {
+              "names": [
+                "service",
+                "display_name"
+              ]
+            }
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "renameByName": {
+              "display_name": "Name",
+              "service": "Service"
+            }
+          }
+        }
+      ],
+      "transparent": false,
+      "type": "table"
+    }
+  ],
+  "schemaVersion": 39,
+  "templating": {
+    "list": [
+      {
+        "allowCustomValue": true,
+        "auto": false,
+        "auto_count": 30,
+        "auto_min": "10s",
+        "includeAll": false,
+        "label": "host",
+        "multi": false,
+        "name": "host",
+        "query": "label_values(windows_os_info, instance)",
+        "refresh": 2,
+        "skipUrlSync": false,
+        "sort": 1,
+        "type": "query"
+      }
+    ]
+  },
+  "timezone": "browser",
+  "title": "Windows Stats - nas",
+  "uid": "windows_nas"
+}
