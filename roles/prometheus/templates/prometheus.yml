@@ -27,3 +27,13 @@ scrape_configs:
         labels:
           instance: 'nas'
 {% endif %}
+{% if prometheus_windows_targets | length > 0 %}
+
+  - job_name: 'windows'
+    static_configs:
+{% for target in prometheus_windows_targets %}
+      - targets: ['{{ target.address }}']
+        labels:
+          instance: '{{ target.instance }}'
+{% endfor %}
+{% endif %}

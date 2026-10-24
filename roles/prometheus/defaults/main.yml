@@ -7,3 +7,6 @@ prometheus_port: 9090
 prometheus_hass_token: ""
 prometheus_hass_target: "yourhassdomain.com"
 prometheus_public: false
+
+# windows_exporter hosts, e.g. [{instance: desktop, address: "100.x.y.z:9182"}]
+prometheus_windows_targets: []
