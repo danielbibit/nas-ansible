@@ -45,6 +45,8 @@ immich_oauth_client_id: immich
 immich_oauth_client_secret: ""
 immich_oauth_issuer_url: "https://authentik.{{ traefik_domain | default('') }}/application/o/immich/"
 immich_oauth_button_text: Login with Authentik
+# Only its members can log in with authentik, the group is created by the blueprint
+immich_oauth_users_group: immich-users
 # Every URL Immich is opened from, each needs its own redirect URIs in authentik.
 # The first one is the launch URL in authentik's app list.
 immich_oauth_urls: >-

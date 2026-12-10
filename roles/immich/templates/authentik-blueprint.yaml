@@ -35,9 +35,23 @@ entries:
           url: app.immich:///oauth-callback
 
   - model: authentik_core.application
+    id: immich-application
     identifiers:
       slug: immich
     attrs:
       name: Immich
       provider: !KeyOf immich-provider
       meta_launch_url: {{ immich_oauth_urls[0] }}/auth/login?autoLaunch=1
+
+  # Only members of this group can log in. Add people to it in authentik.
+  - model: authentik_core.group
+    id: immich-users
+    identifiers:
+      name: {{ immich_oauth_users_group }}
+
+  - model: authentik_policies.policybinding
+    identifiers:
+      target: !KeyOf immich-application
+      group: !KeyOf immich-users
+    attrs:
+      order: 0
