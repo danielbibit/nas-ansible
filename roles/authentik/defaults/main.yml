@@ -38,3 +38,13 @@ authentik_secret_key: ""
 authentik_postgres_password: ""
 authentik_postgres_user: authentik
 authentik_postgres_db: authentik
+
+# LDAP outpost, for apps that only log in with a username and password, like Jellyfin.
+# It runs next to the server, reachable only from the nas network at authentik-ldap:3389.
+# Users are under ou=users,<base dn> and groups under ou=groups,<base dn>.
+authentik_ldap_enabled: false
+authentik_ldap_base_dn: dc=ldap,dc=goauthentik,dc=io
+# Fixed so the blueprint can set the outpost's token, which authentik names after its id
+authentik_ldap_outpost_uuid: 44481b2c-d129-45bb-84f5-26399dacf544
+# Required when enabled, generate with: openssl rand -hex 32
+authentik_ldap_outpost_token: ""

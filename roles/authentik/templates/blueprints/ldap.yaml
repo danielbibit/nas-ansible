@@ -1,0 +1,51 @@
+# {{ ansible_managed }}
+# LDAP provider and its outpost. Apps add their own bind account in their blueprints,
+# with the search_full_directory permission on this provider.
+version: 1
+metadata:
+  name: ldap
+entries:
+  - model: authentik_providers_ldap.ldapprovider
+    id: ldap-provider
+    identifiers:
+      name: ldap
+    attrs:
+      base_dn: {{ authentik_ldap_base_dn }}
+      # Bind flow and unbind flow in the UI
+      authorization_flow: !Find [authentik_flows.flow, [slug, default-authentication-flow]]
+      invalidation_flow: !Find [authentik_flows.flow, [slug, default-invalidation-flow]]
+      search_mode: direct
+      bind_mode: direct
+
+  - model: authentik_core.application
+    identifiers:
+      slug: ldap
+    attrs:
+      name: LDAP
+      provider: !KeyOf ldap-provider
+      meta_hide: true
+
+  - model: authentik_outposts.outpost
+    id: ldap-outpost
+    identifiers:
+      pk: {{ authentik_ldap_outpost_uuid }}
+    attrs:
+      name: ldap
+      type: ldap
+      providers:
+        - !KeyOf ldap-provider
+      config:
+        authentik_host: https://authentik.{{ traefik_domain | default('') }}
+
+  # authentik creates this token with a random key when it creates the outpost,
+  # this sets the key the outpost container is started with.
+  - model: authentik_core.token
+    identifiers:
+      identifier: ak-outpost-{{ authentik_ldap_outpost_uuid }}-api
+    attrs:
+      key: !Env LDAP_OUTPOST_TOKEN
+      # Required by the token serializer, the same values authentik creates it with
+      intent: api
+      expiring: false
+      # The outpost's service account, also created with the outpost
+      user: !Find [authentik_core.user, [username, ak-outpost-{{ authentik_ldap_outpost_uuid | replace('-', '') }}]]

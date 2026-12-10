@@ -9,6 +9,12 @@
           - authentik_postgres_password | default('', true) | length > 0
         fail_msg: Set authentik_secret_key and authentik_postgres_password in the inventory
 
+    - name: Make sure the LDAP outpost token is set
+      ansible.builtin.assert:
+        that: authentik_ldap_outpost_token | default('', true) | length > 0
+        fail_msg: Set authentik_ldap_outpost_token in the inventory
+      when: authentik_ldap_enabled
+
     - name: Make sure nas default network exists
       community.docker.docker_network:
         name: nas
@@ -50,6 +56,21 @@
         state: present
         pull: missing
         remove_orphans: true
+
+    - name: Deploy LDAP blueprint
+      ansible.builtin.template:
+        src: "{{ role_path }}/templates/blueprints/ldap.yaml"
+        dest: "{{ authentik_blueprints_dir }}/ldap.yaml"
+        owner: "{{ authentik_puid }}"
+        group: "{{ authentik_pgid }}"
+        mode: "0600"
+      when: authentik_ldap_enabled
+
+    - name: Remove LDAP blueprint
+      ansible.builtin.file:
+        path: "{{ authentik_blueprints_dir }}/ldap.yaml"
+        state: absent
+      when: not authentik_ldap_enabled
 
     - name: Deploy Traefik route for authentik
       ansible.builtin.template:

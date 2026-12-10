@@ -43,6 +43,19 @@ services:
         condition: service_healthy
     restart: unless-stopped
 
+{% if authentik_ldap_enabled %}
+  authentik_ldap:
+    image: ghcr.io/goauthentik/ldap:{{ authentik_image_tag }}
+    container_name: authentik-ldap
+    environment:
+      AUTHENTIK_HOST: http://authentik-server:9000
+      AUTHENTIK_INSECURE: "false"
+      AUTHENTIK_TOKEN: ${LDAP_OUTPOST_TOKEN}
+    depends_on:
+      - authentik_server
+    restart: unless-stopped
+
+{% endif %}
   authentik_postgres:
     image: {{ authentik_postgres_image }}
     container_name: authentik-postgres
