@@ -1,0 +1,194 @@
+# {{ ansible_managed }}
+# Password recovery by email, based on authentik's example blueprint
+# /blueprints/example/flows-recovery-email-verification.yaml
+# Asks for the username or email, emails a link and lets the user set a new password.
+version: 1
+metadata:
+  name: recovery
+entries:
+  # The login flow's identification stage comes from authentik's default blueprints
+  - model: authentik_blueprints.metaapplyblueprint
+    attrs:
+      identifiers:
+        name: Default - Authentication flow
+      required: true
+
+  - model: authentik_flows.flow
+    id: flow
+    identifiers:
+      slug: default-recovery-flow
+    attrs:
+      name: Default recovery flow
+      title: Reset your password
+      designation: recovery
+      authentication: require_unauthenticated
+{% if authentik_flow_background | length > 0 %}
+      background: {{ authentik_flow_background | basename }}
+{% endif %}
+
+  - model: authentik_stages_prompt.prompt
+    id: prompt-field-password
+    identifiers:
+      name: default-recovery-field-password
+    attrs:
+      field_key: password
+      label: Password
+      type: password
+      required: true
+      placeholder: Password
+      order: 0
+      placeholder_expression: false
+
+  - model: authentik_stages_prompt.prompt
+    id: prompt-field-password-repeat
+    identifiers:
+      name: default-recovery-field-password-repeat
+    attrs:
+      field_key: password_repeat
+      label: Password (repeat)
+      type: password
+      required: true
+      placeholder: Password (repeat)
+      order: 1
+      placeholder_expression: false
+
+  # Skips asking who the user is again when the flow resumes from the emailed link
+  - model: authentik_policies_expression.expressionpolicy
+    id: default-recovery-skip-if-restored
+    identifiers:
+      name: default-recovery-skip-if-restored
+    attrs:
+      expression: |
+        return bool(request.context.get('is_restored', True))
+
+  - model: authentik_stages_email.emailstage
+    id: default-recovery-email
+    identifiers:
+      name: default-recovery-email
+    attrs:
+      # Uses the AUTHENTIK_EMAIL__* settings from the .env file
+      use_global_settings: true
+      token_expiry: {{ authentik_recovery_token_expiry }}
+      subject: Reset your password
+      template: email/password_reset.html
+      activate_user_on_success: true
+      recovery_max_attempts: 5
+      recovery_cache_timeout: minutes=5
+
+  - model: authentik_stages_user_write.userwritestage
+    id: default-recovery-user-write
+    identifiers:
+      name: default-recovery-user-write
+    attrs:
+      user_creation_mode: never_create
+
+  - model: authentik_stages_identification.identificationstage
+    id: default-recovery-identification
+    identifiers:
+      name: default-recovery-identification
+    attrs:
+      user_fields:
+        - email
+        - username
+      # Same answer whether the user exists or not, so it can't be used to find accounts
+      pretend_user_exists: true
+
+  - model: authentik_stages_user_login.userloginstage
+    id: default-recovery-user-login
+    identifiers:
+      name: default-recovery-user-login
+
+  - model: authentik_stages_prompt.promptstage
+    id: stages-prompt-password
+    identifiers:
+      name: Change your password
+    attrs:
+      fields:
+        - !KeyOf prompt-field-password
+        - !KeyOf prompt-field-password-repeat
+      validation_policies: []
+
+  - model: authentik_flows.flowstagebinding
+    id: flow-binding-identification
+    identifiers:
+      target: !KeyOf flow
+      stage: !KeyOf default-recovery-identification
+      order: 10
+    attrs:
+      evaluate_on_plan: true
+      re_evaluate_policies: true
+      policy_engine_mode: any
+      invalid_response_action: retry
+
+  - model: authentik_flows.flowstagebinding
+    id: flow-binding-email
+    identifiers:
+      target: !KeyOf flow
+      stage: !KeyOf default-recovery-email
+      order: 20
+    attrs:
+      evaluate_on_plan: true
+      re_evaluate_policies: true
+      policy_engine_mode: any
+      invalid_response_action: retry
+
+  - model: authentik_flows.flowstagebinding
+    identifiers:
+      target: !KeyOf flow
+      stage: !KeyOf stages-prompt-password
+      order: 30
+    attrs:
+      evaluate_on_plan: true
+      re_evaluate_policies: false
+      policy_engine_mode: any
+      invalid_response_action: retry
+
+  - model: authentik_flows.flowstagebinding
+    identifiers:
+      target: !KeyOf flow
+      stage: !KeyOf default-recovery-user-write
+      order: 40
+    attrs:
+      evaluate_on_plan: true
+      re_evaluate_policies: false
+      policy_engine_mode: any
+      invalid_response_action: retry
+
+  - model: authentik_flows.flowstagebinding
+    identifiers:
+      target: !KeyOf flow
+      stage: !KeyOf default-recovery-user-login
+      order: 100
+    attrs:
+      evaluate_on_plan: true
+      re_evaluate_policies: false
+      policy_engine_mode: any
+      invalid_response_action: retry
+
+  - model: authentik_policies.policybinding
+    identifiers:
+      policy: !KeyOf default-recovery-skip-if-restored
+      target: !KeyOf flow-binding-identification
+      order: 0
+    attrs:
+      negate: false
+      enabled: true
+      timeout: 30
+
+  # Used by "Create recovery link" in the admin interface
+  - model: authentik_brands.brand
+    identifiers:
+      domain: authentik-default
+    attrs:
+      flow_recovery: !KeyOf flow
+
+  # Shows "Forgot password?" on the login page
+  - model: authentik_stages_identification.identificationstage
+    identifiers:
+      name: default-authentication-identification
+    attrs:
+      recovery_flow: !KeyOf flow
+      # Required by the serializer even to change only recovery_flow, same as the default blueprint
+      user_fields:
+        - email
+        - username

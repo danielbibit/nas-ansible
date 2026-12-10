@@ -101,6 +101,7 @@ traefik_rules:
 authentik_enabled: false
 authentik_public: false
 authentik_flow_background: ""
+authentik_recovery_enabled: false
 authentik_secret_key:
 authentik_postgres_password:
 authentik_ldap_enabled: false

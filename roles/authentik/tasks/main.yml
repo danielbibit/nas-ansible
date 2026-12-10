@@ -15,6 +15,12 @@
         fail_msg: Set authentik_ldap_outpost_token in the inventory
       when: authentik_ldap_enabled
 
+    - name: Make sure email is set for password recovery
+      ansible.builtin.assert:
+        that: authentik_email_host | length > 0 and authentik_email_from | length > 0
+        fail_msg: Password recovery sends emails, set authentik_email_host and authentik_email_from
+      when: authentik_recovery_enabled
+
     - name: Make sure nas default network exists
       community.docker.docker_network:
         name: nas
@@ -81,6 +87,22 @@
         path: "{{ authentik_blueprints_dir }}/brand.yaml"
         state: absent
       when: authentik_flow_background | length == 0
+
+    - name: Deploy recovery blueprint
+      ansible.builtin.template:
+        src: "{{ role_path }}/templates/blueprints/recovery.yaml"
+        dest: "{{ authentik_blueprints_dir }}/recovery.yaml"
+        owner: "{{ authentik_puid }}"
+        group: "{{ authentik_pgid }}"
+        mode: "0644"
+      when: authentik_recovery_enabled
+
+    # Doesn't remove the flow or the link, delete the flow in the UI for that
+    - name: Remove recovery blueprint
+      ansible.builtin.file:
+        path: "{{ authentik_blueprints_dir }}/recovery.yaml"
+        state: absent
+      when: not authentik_recovery_enabled
 
     - name: Deploy LDAP blueprint
       ansible.builtin.template:

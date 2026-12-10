@@ -20,6 +20,20 @@ authentik_postgres_data_dir: "{{ nas_docker_directory }}/authentik_postgres"
 # Removing a blueprint file doesn't delete what it created, use `state: absent` in it for that.
 authentik_blueprints_dir: "{{ authentik_data_dir }}/blueprints"
 
+# SMTP for the emails authentik sends, like password recovery. Defaults to the email role's
+# settings (SES), the same ones Grafana uses. Port 587 uses STARTTLS.
+authentik_email_host: "{{ email_host | default('') }}"
+authentik_email_port: "{{ email_port | default(587) }}"
+authentik_email_username: "{{ email_username | default('') }}"
+authentik_email_password: "{{ email_password | default('') }}"
+authentik_email_from: "{{ email_send_from | default('') }}"
+authentik_email_use_tls: true
+
+# "Forgot password?" on the login page: emails a link to set a new password.
+# Needs the email settings above.
+authentik_recovery_enabled: false
+authentik_recovery_token_expiry: minutes=30
+
 # Background of the login and other flow pages, a file in this role's files/ or an absolute
 # path on the controller. Empty keeps authentik's, but clearing it doesn't bring that one back:
 # pick it again in System > Brands.
