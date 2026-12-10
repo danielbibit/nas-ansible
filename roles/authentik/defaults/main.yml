@@ -16,6 +16,18 @@ authentik_public: false
 
 authentik_data_dir: "{{ nas_docker_directory }}/authentik"
 authentik_postgres_data_dir: "{{ nas_docker_directory }}/authentik_postgres"
+# Other roles drop their blueprints here, like they do with their Traefik routes.
+# Removing a blueprint file doesn't delete what it created, use `state: absent` in it for that.
+authentik_blueprints_dir: "{{ authentik_data_dir }}/blueprints"
+
+# Same ranges as Traefik's internal-only middleware, plus the Docker networks: apps like Immich
+# reach authentik through Traefik from their containers, to fetch the OIDC config and tokens.
+authentik_allowed_source_ranges:
+  - "127.0.0.1/32"
+  - "192.168.0.0/16"
+  - "10.0.0.0/8"
+  - "100.64.0.0/10"
+  - "172.16.0.0/12"
 
 # Required, set them in the inventory. Generate with:
 #   openssl rand -base64 60 | tr -d '\n'   (secret key)

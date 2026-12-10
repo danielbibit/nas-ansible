@@ -1,6 +1,7 @@
 ---
 # Based on https://goauthentik.io/docker-compose.yml
 # Secrets live in the .env file next to this one, readable only by its owner.
+# Blueprints are mounted in /blueprints/custom, not /blueprints, which holds the default ones.
 # Don't mount /etc/localtime or /etc/timezone: authentik expects UTC and OAuth/SAML break otherwise.
 services:
   authentik_server:
@@ -15,6 +16,7 @@ services:
     volumes:
       - "{{ authentik_data_dir }}/data:/data"
       - "{{ authentik_data_dir }}/custom-templates:/templates"
+      - "{{ authentik_blueprints_dir }}:/blueprints/custom"
     shm_size: 512mb
     depends_on:
       authentik_postgres:
@@ -34,6 +36,7 @@ services:
       - "{{ authentik_data_dir }}/data:/data"
       - "{{ authentik_data_dir }}/certs:/certs"
       - "{{ authentik_data_dir }}/custom-templates:/templates"
+      - "{{ authentik_blueprints_dir }}:/blueprints/custom"
     shm_size: 512mb
     depends_on:
       authentik_postgres:

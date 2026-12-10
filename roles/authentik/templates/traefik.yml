@@ -9,8 +9,15 @@ http:
         certResolver: cloudflare
 {% if not authentik_public | default(false) %}
       middlewares:
-        - internal-only@file
+        - authentik-internal
 {% endif %}
+  middlewares:
+    authentik-internal:
+      ipAllowList:
+        sourceRange:
+{% for range in authentik_allowed_source_ranges %}
+          - "{{ range }}"
+{% endfor %}
   services:
     authentik-svc:
       loadBalancer:

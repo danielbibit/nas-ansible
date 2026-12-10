@@ -26,6 +26,7 @@
         - "{{ authentik_data_dir }}/data"
         - "{{ authentik_data_dir }}/certs"
         - "{{ authentik_data_dir }}/custom-templates"
+        - "{{ authentik_blueprints_dir }}"
 
     - name: Copy env file
       ansible.builtin.template:
