@@ -45,4 +45,10 @@ immich_oauth_client_id: immich
 immich_oauth_client_secret: ""
 immich_oauth_issuer_url: "https://authentik.{{ traefik_domain | default('') }}/application/o/immich/"
 immich_oauth_button_text: Login with Authentik
-immich_oauth_url: "https://immich.{{ traefik_domain | default('') }}"
+# Every URL Immich is opened from, each needs its own redirect URIs in authentik.
+# The first one is the launch URL in authentik's app list.
+immich_oauth_urls: >-
+  {{ ['https://immich.' ~ traefik_domain | default('')]
+     + (['https://immich.' ~ cloudflared_cf_zone]
+        if cloudflared_enabled | default(false) and 'immich' in cloudflared_public_hostnames | default([])
+        else []) }}

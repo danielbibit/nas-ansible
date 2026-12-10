@@ -25,10 +25,12 @@ entries:
         - !Find [authentik_providers_oauth2.scopemapping, [managed, goauthentik.io/providers/oauth2/scope-email]]
         - !Find [authentik_providers_oauth2.scopemapping, [managed, goauthentik.io/providers/oauth2/scope-profile]]
       redirect_uris:
+{% for url in immich_oauth_urls %}
         - matching_mode: strict
-          url: {{ immich_oauth_url }}/auth/login
+          url: {{ url }}/auth/login
         - matching_mode: strict
-          url: {{ immich_oauth_url }}/user-settings
+          url: {{ url }}/user-settings
+{% endfor %}
         - matching_mode: strict
           url: app.immich:///oauth-callback
 
@@ -38,4 +40,4 @@ entries:
     attrs:
       name: Immich
       provider: !KeyOf immich-provider
-      meta_launch_url: {{ immich_oauth_url }}/auth/login?autoLaunch=1
+      meta_launch_url: {{ immich_oauth_urls[0] }}/auth/login?autoLaunch=1
