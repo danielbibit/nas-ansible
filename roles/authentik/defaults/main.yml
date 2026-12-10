@@ -20,6 +20,27 @@ authentik_postgres_data_dir: "{{ nas_docker_directory }}/authentik_postgres"
 # Removing a blueprint file doesn't delete what it created, use `state: absent` in it for that.
 authentik_blueprints_dir: "{{ authentik_data_dir }}/blueprints"
 
+# Background of the login and other flow pages, a file in this role's files/ or an absolute
+# path on the controller. Empty keeps authentik's, but clearing it doesn't bring that one back:
+# pick it again in System > Brands.
+authentik_flow_background: ""
+# Flows that get the background too, see templates/blueprints/brand.yaml for why
+authentik_flow_background_flows:
+  - default-authentication-flow
+  - default-source-authentication
+  - default-provider-authorization-explicit-consent
+  - default-provider-authorization-implicit-consent
+  - default-source-enrollment
+  - default-invalidation-flow
+  - default-provider-invalidation-flow
+  - default-authenticator-static-setup
+  - default-authenticator-totp-setup
+  - default-authenticator-webauthn-setup
+  - default-password-change
+  - default-request
+  - default-source-pre-authentication
+  - default-user-settings-flow
+
 # Same ranges as Traefik's internal-only middleware, plus the Docker networks: apps like Immich
 # reach authentik through Traefik from their containers, to fetch the OIDC config and tokens.
 authentik_allowed_source_ranges:

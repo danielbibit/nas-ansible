@@ -33,6 +33,7 @@
         - "{{ authentik_data_dir }}/certs"
         - "{{ authentik_data_dir }}/custom-templates"
         - "{{ authentik_blueprints_dir }}"
+        - "{{ authentik_data_dir }}/data/media/public"
 
     - name: Copy env file
       ansible.builtin.template:
@@ -56,6 +57,30 @@
         state: present
         pull: missing
         remove_orphans: true
+
+    - name: Copy flow background
+      ansible.builtin.copy:
+        src: "{{ authentik_flow_background }}"
+        dest: "{{ authentik_data_dir }}/data/media/public/{{ authentik_flow_background | basename }}"
+        owner: "{{ authentik_puid }}"
+        group: "{{ authentik_pgid }}"
+        mode: "0644"
+      when: authentik_flow_background | length > 0
+
+    - name: Deploy brand blueprint
+      ansible.builtin.template:
+        src: "{{ role_path }}/templates/blueprints/brand.yaml"
+        dest: "{{ authentik_blueprints_dir }}/brand.yaml"
+        owner: "{{ authentik_puid }}"
+        group: "{{ authentik_pgid }}"
+        mode: "0644"
+      when: authentik_flow_background | length > 0
+
+    - name: Remove brand blueprint
+      ansible.builtin.file:
+        path: "{{ authentik_blueprints_dir }}/brand.yaml"
+        state: absent
+      when: authentik_flow_background | length == 0
 
     - name: Deploy LDAP blueprint
       ansible.builtin.template:
