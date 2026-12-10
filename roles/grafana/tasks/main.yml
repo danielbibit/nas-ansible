@@ -84,6 +84,12 @@
 - name: Start stack
   when: grafana_enabled is true
   block:
+    - name: Make sure the OAuth client secret is set
+      ansible.builtin.assert:
+        that: grafana_oauth_client_secret | default('', true) | length > 0
+        fail_msg: Set grafana_oauth_client_secret in the inventory
+      when: grafana_oauth_enabled
+
     - name: Make sure nas default network exists
       community.docker.docker_network:
         name: nas
@@ -121,6 +127,21 @@
         mode: "0644"
       when: traefik_enabled | default(false)
 
+    - name: Deploy authentik blueprint for grafana
+      ansible.builtin.template:
+        src: '{{ role_path }}/templates/authentik-blueprint.yaml'
+        dest: '{{ nas_docker_directory }}/authentik/blueprints/grafana.yaml'
+        owner: '{{ nas_docker_uid }}'
+        group: '{{ nas_docker_gid }}'
+        mode: "0600"
+      when: grafana_oauth_enabled and authentik_enabled | default(false)
+
+    - name: Remove authentik blueprint for grafana
+      ansible.builtin.file:
+        path: '{{ nas_docker_directory }}/authentik/blueprints/grafana.yaml'
+        state: absent
+      when: not (grafana_oauth_enabled and authentik_enabled | default(false))
+
 - name: Stop stack
   when: grafana_enabled is false
   block:
@@ -143,4 +164,9 @@
     - name: Remove Traefik route for grafana
       ansible.builtin.file:
         path: '{{ nas_docker_directory }}/traefik/dynamic/grafana.yml'
+        state: absent
+
+    - name: Remove authentik blueprint for grafana
+      ansible.builtin.file:
+        path: '{{ nas_docker_directory }}/authentik/blueprints/grafana.yaml'
         state: absent

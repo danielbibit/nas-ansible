@@ -46,6 +46,8 @@ cloudflare_ddns_subdomain: subdomain
 # === Monitoring ===
 grafana_enabled: true
 grafana_alerts_enabled: true
+grafana_oauth_enabled: false
+grafana_oauth_client_secret:
 node_exporter_enabled: true
 prometheus_enabled: true
 cadvisor_enabled: true
