@@ -120,6 +120,8 @@ syncthing_enabled: false
 # === immich ===
 immich_enabled: true
 immich_public: false
+immich_oauth_enabled: false
+immich_oauth_client_secret:
 
 # === backup_immich ===
 backup_immich_photos_path: "{{ nas_photos_dir }}"

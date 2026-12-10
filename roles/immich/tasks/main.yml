@@ -2,6 +2,12 @@
 - name: Start stack
   when: immich_enabled is true
   block:
+    - name: Make sure the OAuth client secret is set
+      ansible.builtin.assert:
+        that: immich_oauth_client_secret | default('', true) | length > 0
+        fail_msg: Set immich_oauth_client_secret in the inventory
+      when: immich_oauth_enabled
+
     - name: Make sure nas default network exists
       community.docker.docker_network:
         name: nas
@@ -23,6 +29,14 @@
         group: '{{ nas_docker_gid }}'
         mode: "0775"
 
+    - name: Copy config file
+      ansible.builtin.template:
+        src: '{{ role_path }}/templates/immich.json'
+        dest: '{{ nas_docker_compose_dir }}/immich/immich.json'
+        owner: '{{ nas_docker_uid }}'
+        group: '{{ nas_docker_gid }}'
+        mode: "0600"
+
     - name: Tear down existing stack
       community.docker.docker_compose_v2:
         project_src: '{{ nas_docker_compose_dir }}/immich'
@@ -43,6 +57,21 @@
         group: '{{ nas_docker_gid }}'
         mode: "0644"
       when: traefik_enabled | default(false)
+
+    - name: Deploy authentik blueprint for immich
+      ansible.builtin.template:
+        src: '{{ role_path }}/templates/authentik-blueprint.yaml'
+        dest: '{{ nas_docker_directory }}/authentik/blueprints/immich.yaml'
+        owner: '{{ nas_docker_uid }}'
+        group: '{{ nas_docker_gid }}'
+        mode: "0600"
+      when: immich_oauth_enabled and authentik_enabled | default(false)
+
+    - name: Remove authentik blueprint for immich
+      ansible.builtin.file:
+        path: '{{ nas_docker_directory }}/authentik/blueprints/immich.yaml'
+        state: absent
+      when: not (immich_oauth_enabled and authentik_enabled | default(false))
 
 - name: Stop stack
   when: immich_enabled is false
@@ -66,4 +95,9 @@
     - name: Remove Traefik route for immich
       ansible.builtin.file:
         path: '{{ nas_docker_directory }}/traefik/dynamic/immich.yml'
+        state: absent
+
+    - name: Remove authentik blueprint for immich
+      ansible.builtin.file:
+        path: '{{ nas_docker_directory }}/authentik/blueprints/immich.yaml'
         state: absent

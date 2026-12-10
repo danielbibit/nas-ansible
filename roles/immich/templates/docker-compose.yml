@@ -15,10 +15,12 @@ services:
       - MACHINE_LEARNING_PORT=3003 #optional
       - MACHINE_LEARNING_WORKERS=1 #optional
       - MACHINE_LEARNING_WORKER_TIMEOUT=120 #optional
+      - IMMICH_CONFIG_FILE=/immich.json
     volumes:
       - '{{ immich_config_dir }}:/config'
       - '{{ immich_photos_dir }}:/photos'
       - '{{ immich_libraries_dir }}:/libraries'
+      - './immich.json:/immich.json:ro'
     ports:
       - '{{ immich_port }}:8080'
     restart: unless-stopped

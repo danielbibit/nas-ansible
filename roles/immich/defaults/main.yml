@@ -30,3 +30,19 @@ immich_photos_dir: "{{ nas_photos_dir }}/immich"
 immich_libraries_dir: "{{ nas_photos_dir }}"
 immich_postgres_data_dir: "{{ nas_docker_directory }}/immich_postgres"
 immich_public: false
+
+# Immich settings come from a config file (IMMICH_CONFIG_FILE), which makes the
+# Administration > Settings page read-only: change them here instead.
+# Settings left out of the file use Immich's defaults: https://docs.immich.app/install/config-file/
+immich_external_domain: ""
+immich_library_scan_cron: "0 0 * * *"
+
+# Login with authentik (OIDC). The role also deploys the authentik side, as a blueprint.
+# Users are matched to existing Immich accounts by email.
+immich_oauth_enabled: false
+immich_oauth_client_id: immich
+# Required when enabled, generate with: openssl rand -hex 32
+immich_oauth_client_secret: ""
+immich_oauth_issuer_url: "https://authentik.{{ traefik_domain | default('') }}/application/o/immich/"
+immich_oauth_button_text: Login with Authentik
+immich_oauth_url: "https://immich.{{ traefik_domain | default('') }}"

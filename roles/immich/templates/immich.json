@@ -1,0 +1,18 @@
+{% set config = {
+  "server": {"externalDomain": immich_external_domain},
+  "library": {"scan": {"cronExpression": immich_library_scan_cron}},
+} %}
+{% if immich_oauth_enabled %}
+{% set _ = config.update({"oauth": {
+  "enabled": true,
+  "issuerUrl": immich_oauth_issuer_url,
+  "clientId": immich_oauth_client_id,
+  "clientSecret": immich_oauth_client_secret,
+  "scope": "openid email profile",
+  "signingAlgorithm": "RS256",
+  "buttonText": immich_oauth_button_text,
+  "autoRegister": true,
+  "autoLaunch": false,
+}}) %}
+{% endif %}
+{{ config | to_nice_json }}
