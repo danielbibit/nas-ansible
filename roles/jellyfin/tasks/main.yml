@@ -18,6 +18,83 @@
         group: '{{ nas_docker_gid }}'
         mode: "0775"
 
+    - name: Setup LDAP login
+      when: jellyfin_ldap_enabled
+      block:
+        - name: Make sure the LDAP bind password is set
+          ansible.builtin.assert:
+            that: jellyfin_ldap_bind_password | default('', true) | length > 0
+            fail_msg: Set jellyfin_ldap_bind_password in the inventory
+
+        - name: Install lxml for the xml module
+          ansible.builtin.apt:
+            name: python3-lxml
+            state: present
+
+        - name: Download LDAP plugin
+          ansible.builtin.get_url:
+            url: 'https://repo.jellyfin.org/files/plugin/ldap-authentication/ldap-authentication_{{ jellyfin_ldap_plugin_version }}.zip'
+            dest: '/tmp/jellyfin-ldap-authentication_{{ jellyfin_ldap_plugin_version }}.zip'
+            checksum: '{{ jellyfin_ldap_plugin_checksum }}'
+            mode: "0644"
+
+        - name: Make sure LDAP plugin directory exists
+          ansible.builtin.file:
+            path: '{{ _jellyfin_ldap_plugin_dir }}'
+            state: directory
+            owner: '{{ jellyfin_puid }}'
+            group: '{{ jellyfin_pgid }}'
+            mode: "0775"
+
+        - name: Extract LDAP plugin
+          ansible.builtin.unarchive:
+            src: '/tmp/jellyfin-ldap-authentication_{{ jellyfin_ldap_plugin_version }}.zip'
+            dest: '{{ _jellyfin_ldap_plugin_dir }}'
+            remote_src: true
+            creates: '{{ _jellyfin_ldap_plugin_dir }}/LDAP-Auth.dll'
+            owner: '{{ jellyfin_puid }}'
+            group: '{{ jellyfin_pgid }}'
+          notify: Restart jellyfin
+
+        - name: Create LDAP plugin config
+          ansible.builtin.copy:
+            src: '{{ role_path }}/templates/LDAP-Auth.xml'
+            dest: '{{ _jellyfin_ldap_config }}'
+            force: false
+            owner: '{{ jellyfin_puid }}'
+            group: '{{ jellyfin_pgid }}'
+            mode: "0600"
+
+        # Element by element, so the users the plugin links (LdapUsers) are kept
+        - name: Configure LDAP plugin
+          community.general.xml:
+            path: '{{ _jellyfin_ldap_config }}'
+            xpath: '/PluginConfiguration/{{ item.key }}'
+            value: '{{ item.value | string }}'
+          loop: '{{ _jellyfin_ldap_settings | dict2items }}'
+          loop_control:
+            label: '{{ item.key }}'
+          no_log: '{{ item.key == "LdapBindPassword" }}'
+          notify: Restart jellyfin
+          vars:
+            _group_filter: '(memberOf=cn={0},ou=groups,{1})'
+            _jellyfin_ldap_settings:
+              LdapServer: '{{ jellyfin_ldap_server }}'
+              LdapPort: '{{ jellyfin_ldap_port }}'
+              # Plain LDAP, the outpost is only reachable inside the nas network
+              UseSsl: "false"
+              UseStartTls: "false"
+              LdapBindUser: 'cn={{ jellyfin_ldap_bind_username }},ou=users,{{ jellyfin_ldap_base_dn }}'
+              LdapBindPassword: '{{ jellyfin_ldap_bind_password }}'
+              LdapBaseDn: '{{ jellyfin_ldap_base_dn }}'
+              LdapSearchFilter: '{{ _group_filter.format(jellyfin_ldap_users_group, jellyfin_ldap_base_dn) }}'
+              LdapAdminFilter: '{{ _group_filter.format(jellyfin_ldap_admins_group, jellyfin_ldap_base_dn) }}'
+              LdapSearchAttributes: 'uid, cn, mail, displayName'
+              LdapUidAttribute: uid
+              LdapUsernameAttribute: cn
+              CreateUsersFromLdap: "true"
+              EnableAllFolders: '{{ jellyfin_ldap_enable_all_folders | string | lower }}'
+
     - name: Start jellyfin container via docker-compose
       community.docker.docker_compose_v2:
         project_src: '{{ nas_docker_compose_dir }}/jellyfin'
@@ -33,6 +110,22 @@
         group: '{{ nas_docker_gid }}'
         mode: "0644"
       when: traefik_enabled | default(false)
+
+    - name: Deploy authentik blueprint for jellyfin
+      ansible.builtin.template:
+        src: '{{ role_path }}/templates/authentik-blueprint.yaml'
+        dest: '{{ nas_docker_directory }}/authentik/blueprints/jellyfin.yaml'
+        owner: '{{ nas_docker_uid }}'
+        group: '{{ nas_docker_gid }}'
+        mode: "0600"
+      when: jellyfin_ldap_enabled and authentik_enabled | default(false)
+
+    # The plugin stays installed, turn it off in Jellyfin's dashboard if needed
+    - name: Remove authentik blueprint for jellyfin
+      ansible.builtin.file:
+        path: '{{ nas_docker_directory }}/authentik/blueprints/jellyfin.yaml'
+        state: absent
+      when: not (jellyfin_ldap_enabled and authentik_enabled | default(false))
 
 - name: Stop jellyfin container if disabled
   when: jellyfin_enabled is not true
@@ -56,4 +149,9 @@
     - name: Remove Traefik route for jellyfin
       ansible.builtin.file:
         path: '{{ nas_docker_directory }}/traefik/dynamic/jellyfin.yml'
+        state: absent
+
+    - name: Remove authentik blueprint for jellyfin
+      ansible.builtin.file:
+        path: '{{ nas_docker_directory }}/authentik/blueprints/jellyfin.yaml'
         state: absent

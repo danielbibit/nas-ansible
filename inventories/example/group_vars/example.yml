@@ -75,6 +75,8 @@ plex_enabled: true
 # === jellyfin ===
 jellyfin_enabled: true
 jellyfin_public: false
+jellyfin_ldap_enabled: false
+jellyfin_ldap_bind_password:
 
 # === arr_stack ===
 arr_stack_enabled: true
@@ -100,6 +102,8 @@ authentik_enabled: false
 authentik_public: false
 authentik_secret_key:
 authentik_postgres_password:
+authentik_ldap_enabled: false
+authentik_ldap_outpost_token:
 
 # === tailscale ===
 tailscale_enabled: false
