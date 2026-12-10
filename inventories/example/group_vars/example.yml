@@ -95,6 +95,12 @@ traefik_rules:
     url: http://192.168.1.10:8080
     public: false
 
+# === authentik ===
+authentik_enabled: false
+authentik_public: false
+authentik_secret_key:
+authentik_postgres_password:
+
 # === tailscale ===
 tailscale_enabled: false
 tailscale_authkey:

@@ -1,0 +1,28 @@
+---
+authentik_enabled: false
+
+# Authentik only supports upgrading one minor version at a time (e.g. 2026.8 -> 2026.10 -> 2026.11),
+# so the tag is pinned instead of latest. Check the release notes before bumping it:
+# https://docs.goauthentik.io/releases
+authentik_image_tag: "2026.11.0"
+# Keep in sync with the upstream compose file: https://goauthentik.io/docker-compose.yml
+authentik_postgres_image: docker.io/library/postgres:16-alpine
+
+authentik_puid: "{{ nas_docker_uid }}"
+authentik_pgid: "{{ nas_docker_gid }}"
+
+authentik_port: 9000
+authentik_public: false
+
+authentik_data_dir: "{{ nas_docker_directory }}/authentik"
+authentik_postgres_data_dir: "{{ nas_docker_directory }}/authentik_postgres"
+
+# Required, set them in the inventory. Generate with:
+#   openssl rand -base64 60 | tr -d '\n'   (secret key)
+#   openssl rand -base64 36 | tr -d '\n'   (postgres password, max 99 characters)
+# Don't change them after the first start: the secret key signs sessions and tokens,
+# and the postgres password is only applied when the database is created.
+authentik_secret_key: ""
+authentik_postgres_password: ""
+authentik_postgres_user: authentik
+authentik_postgres_db: authentik

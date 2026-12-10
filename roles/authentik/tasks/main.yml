@@ -1,0 +1,84 @@
+---
+- name: Start stack
+  when: authentik_enabled is true
+  block:
+    - name: Make sure secrets are set
+      ansible.builtin.assert:
+        that:
+          - authentik_secret_key | default('', true) | length > 0
+          - authentik_postgres_password | default('', true) | length > 0
+        fail_msg: Set authentik_secret_key and authentik_postgres_password in the inventory
+
+    - name: Make sure nas default network exists
+      community.docker.docker_network:
+        name: nas
+        state: present
+
+    - name: Make sure directories exist
+      ansible.builtin.file:
+        path: "{{ item }}"
+        state: directory
+        owner: "{{ authentik_puid }}"
+        group: "{{ authentik_pgid }}"
+        mode: "0775"
+      loop:
+        - "{{ nas_docker_compose_dir }}/authentik"
+        - "{{ authentik_data_dir }}/data"
+        - "{{ authentik_data_dir }}/certs"
+        - "{{ authentik_data_dir }}/custom-templates"
+
+    - name: Copy env file
+      ansible.builtin.template:
+        src: "{{ role_path }}/templates/env.j2"
+        dest: "{{ nas_docker_compose_dir }}/authentik/.env"
+        owner: "{{ nas_docker_uid }}"
+        group: "{{ nas_docker_gid }}"
+        mode: "0600"
+
+    - name: Copy compose file
+      ansible.builtin.template:
+        src: "{{ role_path }}/templates/docker-compose.yml"
+        dest: "{{ nas_docker_compose_dir }}/authentik/docker-compose.yml"
+        owner: "{{ nas_docker_uid }}"
+        group: "{{ nas_docker_gid }}"
+        mode: "0775"
+
+    - name: Start stack
+      community.docker.docker_compose_v2:
+        project_src: "{{ nas_docker_compose_dir }}/authentik"
+        state: present
+        pull: missing
+        remove_orphans: true
+
+    - name: Deploy Traefik route for authentik
+      ansible.builtin.template:
+        src: "{{ role_path }}/templates/traefik.yml"
+        dest: "{{ nas_docker_directory }}/traefik/dynamic/authentik.yml"
+        owner: "{{ nas_docker_uid }}"
+        group: "{{ nas_docker_gid }}"
+        mode: "0644"
+      when: traefik_enabled | default(false)
+
+- name: Stop stack
+  when: authentik_enabled is false
+  block:
+    - name: Check if compose directory exists
+      ansible.builtin.stat:
+        path: "{{ nas_docker_compose_dir }}/authentik"
+      register: _authentik_dir
+
+    - name: Tear down existing stack
+      community.docker.docker_compose_v2:
+        project_src: "{{ nas_docker_compose_dir }}/authentik"
+        state: absent
+      when: _authentik_dir.stat.exists and _authentik_dir.stat.isdir
+
+    - name: Remove compose files
+      ansible.builtin.file:
+        path: "{{ nas_docker_compose_dir }}/authentik"
+        state: absent
+
+    - name: Remove Traefik route for authentik
+      ansible.builtin.file:
+        path: "{{ nas_docker_directory }}/traefik/dynamic/authentik.yml"
+        state: absent
