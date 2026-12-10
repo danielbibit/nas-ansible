@@ -28,7 +28,7 @@ arr_stack_seerr_config_dir: "{{ nas_docker_directory }}/seerr"
 arr_stack_profilarr_config_dir: "{{ nas_docker_directory }}/profilarr"
 arr_stack_autobrr_config_dir: "{{ nas_docker_directory }}/autobrr"
 
-# Turn off the Sonarr and Radarr login, only safe while they are not public. Since Sonarr 4.0.19 and
+# Turn off the Sonarr, Radarr and Prowlarr login, only safe while they are not public. Since Sonarr 4.0.19 and
 # Radarr 6.4.3 "Disabled for Local Addresses" asks for a login through Traefik, as it ignores X-Forwarded-For
 arr_stack_disable_auth: true
 

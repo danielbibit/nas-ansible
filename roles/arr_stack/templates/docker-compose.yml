@@ -64,6 +64,10 @@ services:
       - PUID={{ arr_stack_puid }}
       - PGID={{ arr_stack_pgid }}
       - TZ={{ arr_stack_timezone }}
+{% if arr_stack_disable_auth %}
+      - PROWLARR__AUTH__METHOD=External
+      - PROWLARR__AUTH__REQUIRED=Enabled
+{% endif %}
     volumes:
       - '{{ arr_stack_prowlarr_config_dir }}:/config'
     ports:

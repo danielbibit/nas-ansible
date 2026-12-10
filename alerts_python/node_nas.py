@@ -1,12 +1,13 @@
 from _common import prometheus_rule, encode_group
 
-FILESYSTEM_FILTER = 'fstype!~"tmpfs|ramfs|overlay|squashfs|nsfs|fuse.*"'
+FILESYSTEM_FILTER = 'fstype!~"tmpfs|ramfs|overlay|squashfs|erofs|nsfs|fuse.*"'
 
 rules = [
     prometheus_rule(
         uid='node_target_down',
         title='Scrape target down',
-        query='up',
+        # Hosts that are often off, like a gaming PC, are labelled intermittent on their target
+        query='up{intermittent!="true"}',
         operator='lt',
         threshold=1,
         for_='2m',
@@ -43,18 +44,6 @@ rules = [
         severity='warning',
         summary='Memory usage on {{ $labels.instance }} is above 90%',
         description='Memory used by applications, excluding the ZFS ARC, is {{ printf "%.1f" $values.A.Value }}%.',
-    ),
-
-    prometheus_rule(
-        uid='node_filesystem_low',
-        title='Filesystem space low',
-        query=f'100 * node_filesystem_avail_bytes{{{FILESYSTEM_FILTER}}} / node_filesystem_size_bytes{{{FILESYSTEM_FILTER}}}',
-        operator='lt',
-        threshold=10,
-        for_='10m',
-        severity='warning',
-        summary='{{ $labels.mountpoint }} on {{ $labels.instance }} has less than 10% free',
-        description='Only {{ printf "%.1f" $values.A.Value }}% free on {{ $labels.mountpoint }} ({{ $labels.device }}).',
     ),
 
     prometheus_rule(
@@ -95,4 +84,5 @@ rules = [
 ]
 
 if __name__ == '__main__':
-    print(encode_group('Node', rules))
+    # Removed rules, the 5% critical rule is enough warning for a NAS
+    print(encode_group('Node', rules, deleted_uids=['node_filesystem_low']))
