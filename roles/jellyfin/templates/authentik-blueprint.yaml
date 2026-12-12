@@ -1,0 +1,39 @@
+# {{ ansible_managed }}
+# Groups and bind account for Jellyfin's LDAP plugin. Add people to the groups in authentik.
+version: 1
+metadata:
+  name: jellyfin
+entries:
+  # The LDAP provider comes from the authentik role's blueprint
+  - model: authentik_blueprints.metaapplyblueprint
+    attrs:
+      identifiers:
+        name: ldap
+      required: true
+
+  - model: authentik_core.group
+    identifiers:
+      name: {{ jellyfin_ldap_users_group }}
+
+  - model: authentik_core.group
+    identifiers:
+      name: {{ jellyfin_ldap_admins_group }}
+
+  - model: authentik_core.user
+    id: jellyfin-bind
+    identifiers:
+      username: {{ jellyfin_ldap_bind_username }}
+    attrs:
+      name: Jellyfin LDAP bind
+      type: service_account
+      path: services
+      password: {{ jellyfin_ldap_bind_password }}
+
+  # Lets the bind account search all users, not only itself
+  - model: authentik_providers_ldap.ldapprovider
+    identifiers:
+      name: ldap
+    permissions:
+      # Full name, authentik 2026.11 rejects the bare codename the schema lists
+      - permission: authentik_providers_ldap.search_full_directory
+        user: !KeyOf jellyfin-bind

@@ -1,0 +1,57 @@
+# {{ ansible_managed }}
+# OIDC provider and application for Immich, applied by authentik on file changes.
+version: 1
+metadata:
+  name: immich
+entries:
+  - model: authentik_providers_oauth2.oauth2provider
+    id: immich-provider
+    identifiers:
+      name: immich
+    attrs:
+      client_type: confidential
+      client_id: {{ immich_oauth_client_id }}
+      client_secret: {{ immich_oauth_client_secret }}
+      # Empty when left out of a blueprint, which rejects every login
+      grant_types:
+        - authorization_code
+        - refresh_token
+      authorization_flow: !Find [authentik_flows.flow, [slug, default-provider-authorization-implicit-consent]]
+      invalidation_flow: !Find [authentik_flows.flow, [slug, default-provider-invalidation-flow]]
+      # Immich expects RS256, without a signing key authentik signs with HS256
+      signing_key: !Find [authentik_crypto.certificatekeypair, [name, authentik Self-signed Certificate]]
+      property_mappings:
+        - !Find [authentik_providers_oauth2.scopemapping, [managed, goauthentik.io/providers/oauth2/scope-openid]]
+        - !Find [authentik_providers_oauth2.scopemapping, [managed, goauthentik.io/providers/oauth2/scope-email]]
+        - !Find [authentik_providers_oauth2.scopemapping, [managed, goauthentik.io/providers/oauth2/scope-profile]]
+      redirect_uris:
+{% for url in immich_oauth_urls %}
+        - matching_mode: strict
+          url: {{ url }}/auth/login
+        - matching_mode: strict
+          url: {{ url }}/user-settings
+{% endfor %}
+        - matching_mode: strict
+          url: app.immich:///oauth-callback
+
+  - model: authentik_core.application
+    id: immich-application
+    identifiers:
+      slug: immich
+    attrs:
+      name: Immich
+      provider: !KeyOf immich-provider
+      meta_launch_url: {{ immich_oauth_urls[0] }}/auth/login?autoLaunch=1
+
+  # Only members of this group can log in. Add people to it in authentik.
+  - model: authentik_core.group
+    id: immich-users
+    identifiers:
+      name: {{ immich_oauth_users_group }}
+
+  - model: authentik_policies.policybinding
+    identifiers:
+      target: !KeyOf immich-application
+      group: !KeyOf immich-users
+    attrs:
+      order: 0

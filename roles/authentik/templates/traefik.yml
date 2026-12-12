@@ -1,0 +1,25 @@
+http:
+  routers:
+    authentik:
+      rule: "Host(`authentik.{{ traefik_domain }}`)"
+      entryPoints:
+        - websecure
+      service: authentik-svc
+      tls:
+        certResolver: cloudflare
+{% if not authentik_public | default(false) %}
+      middlewares:
+        - authentik-internal
+{% endif %}
+  middlewares:
+    authentik-internal:
+      ipAllowList:
+        sourceRange:
+{% for range in authentik_allowed_source_ranges %}
+          - "{{ range }}"
+{% endfor %}
+  services:
+    authentik-svc:
+      loadBalancer:
+        servers:
+          - url: "http://authentik-server:9000"

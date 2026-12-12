@@ -46,6 +46,8 @@ cloudflare_ddns_subdomain: subdomain
 # === Monitoring ===
 grafana_enabled: true
 grafana_alerts_enabled: true
+grafana_oauth_enabled: false
+grafana_oauth_client_secret:
 node_exporter_enabled: true
 prometheus_enabled: true
 cadvisor_enabled: true
@@ -75,6 +77,8 @@ plex_enabled: true
 # === jellyfin ===
 jellyfin_enabled: true
 jellyfin_public: false
+jellyfin_ldap_enabled: false
+jellyfin_ldap_bind_password:
 
 # === arr_stack ===
 arr_stack_enabled: true
@@ -95,6 +99,16 @@ traefik_rules:
     url: http://192.168.1.10:8080
     public: false
 
+# === authentik ===
+authentik_enabled: false
+authentik_public: false
+authentik_flow_background: ""
+authentik_recovery_enabled: false
+authentik_secret_key:
+authentik_postgres_password:
+authentik_ldap_enabled: false
+authentik_ldap_outpost_token:
+
 # === tailscale ===
 tailscale_enabled: false
 tailscale_authkey:
@@ -114,6 +128,8 @@ syncthing_enabled: false
 # === immich ===
 immich_enabled: true
 immich_public: false
+immich_oauth_enabled: false
+immich_oauth_client_secret:
 
 # === backup_immich ===
 backup_immich_photos_path: "{{ nas_photos_dir }}"

@@ -80,6 +80,11 @@
         - networking
         - docker
 
+    - role: authentik
+      tags:
+        - authentik
+        - docker
+
     - role: grafana
       tags:
         - grafana

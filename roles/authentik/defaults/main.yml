@@ -1,0 +1,85 @@
+---
+authentik_enabled: false
+
+# Authentik only supports upgrading one minor version at a time (e.g. 2026.8 -> 2026.10 -> 2026.11),
+# so the tag is pinned instead of latest. Check the release notes before bumping it:
+# https://docs.goauthentik.io/releases
+authentik_image_tag: "2026.11.0"
+# Keep in sync with the upstream compose file: https://goauthentik.io/docker-compose.yml
+authentik_postgres_image: docker.io/library/postgres:16-alpine
+
+authentik_puid: "{{ nas_docker_uid }}"
+authentik_pgid: "{{ nas_docker_gid }}"
+
+authentik_port: 9000
+authentik_public: false
+
+authentik_data_dir: "{{ nas_docker_directory }}/authentik"
+authentik_postgres_data_dir: "{{ nas_docker_directory }}/authentik_postgres"
+# Other roles drop their blueprints here, like they do with their Traefik routes.
+# Removing a blueprint file doesn't delete what it created, use `state: absent` in it for that.
+authentik_blueprints_dir: "{{ authentik_data_dir }}/blueprints"
+
+# SMTP for the emails authentik sends, like password recovery. Defaults to the email role's
+# settings (SES), the same ones Grafana uses. Port 587 uses STARTTLS.
+authentik_email_host: "{{ email_host | default('') }}"
+authentik_email_port: "{{ email_port | default(587) }}"
+authentik_email_username: "{{ email_username | default('') }}"
+authentik_email_password: "{{ email_password | default('') }}"
+authentik_email_from: "{{ email_send_from | default('') }}"
+authentik_email_use_tls: true
+
+# "Forgot password?" on the login page: emails a link to set a new password.
+# Needs the email settings above.
+authentik_recovery_enabled: false
+authentik_recovery_token_expiry: minutes=30
+
+# Background of the login and other flow pages, a file in this role's files/ or an absolute
+# path on the controller. Empty keeps authentik's, but clearing it doesn't bring that one back:
+# pick it again in System > Brands.
+authentik_flow_background: ""
+# Flows that get the background too, see templates/blueprints/brand.yaml for why
+authentik_flow_background_flows:
+  - default-authentication-flow
+  - default-source-authentication
+  - default-provider-authorization-explicit-consent
+  - default-provider-authorization-implicit-consent
+  - default-source-enrollment
+  - default-invalidation-flow
+  - default-provider-invalidation-flow
+  - default-authenticator-static-setup
+  - default-authenticator-totp-setup
+  - default-authenticator-webauthn-setup
+  - default-password-change
+  - default-request
+  - default-source-pre-authentication
+  - default-user-settings-flow
+
+# Same ranges as Traefik's internal-only middleware, plus the Docker networks: apps like Immich
+# reach authentik through Traefik from their containers, to fetch the OIDC config and tokens.
+authentik_allowed_source_ranges:
+  - "127.0.0.1/32"
+  - "192.168.0.0/16"
+  - "10.0.0.0/8"
+  - "100.64.0.0/10"
+  - "172.16.0.0/12"
+
+# Required, set them in the inventory. Generate with:
+#   openssl rand -base64 60 | tr -d '\n'   (secret key)
+#   openssl rand -base64 36 | tr -d '\n'   (postgres password, max 99 characters)
+# Don't change them after the first start: the secret key signs sessions and tokens,
+# and the postgres password is only applied when the database is created.
+authentik_secret_key: ""
+authentik_postgres_password: ""
+authentik_postgres_user: authentik
+authentik_postgres_db: authentik
+
+# LDAP outpost, for apps that only log in with a username and password, like Jellyfin.
+# It runs next to the server, reachable only from the nas network at authentik-ldap:3389.
+# Users are under ou=users,<base dn> and groups under ou=groups,<base dn>.
+authentik_ldap_enabled: false
+authentik_ldap_base_dn: dc=ldap,dc=goauthentik,dc=io
+# Fixed so the blueprint can set the outpost's token, which authentik names after its id
+authentik_ldap_outpost_uuid: 44481b2c-d129-45bb-84f5-26399dacf544
+# Required when enabled, generate with: openssl rand -hex 32
+authentik_ldap_outpost_token: ""

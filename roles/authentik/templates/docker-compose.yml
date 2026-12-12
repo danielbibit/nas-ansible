@@ -1,0 +1,77 @@
+---
+# Based on https://goauthentik.io/docker-compose.yml
+# Secrets live in the .env file next to this one, readable only by its owner.
+# Blueprints are mounted in /blueprints/custom, not /blueprints, which holds the default ones.
+# Don't mount /etc/localtime or /etc/timezone: authentik expects UTC and OAuth/SAML break otherwise.
+services:
+  authentik_server:
+    image: ghcr.io/goauthentik/server:{{ authentik_image_tag }}
+    container_name: authentik-server
+    command: server
+    user: "{{ authentik_puid }}:{{ authentik_pgid }}"
+    env_file:
+      - .env
+    ports:
+      - "{{ authentik_port }}:9000"
+    volumes:
+      - "{{ authentik_data_dir }}/data:/data"
+      - "{{ authentik_data_dir }}/custom-templates:/templates"
+      - "{{ authentik_blueprints_dir }}:/blueprints/custom"
+    shm_size: 512mb
+    depends_on:
+      authentik_postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # Upstream runs the worker as root with the Docker socket, to manage outposts as containers.
+  # The embedded outpost in the server covers the proxy, so neither is needed here.
+  authentik_worker:
+    image: ghcr.io/goauthentik/server:{{ authentik_image_tag }}
+    container_name: authentik-worker
+    command: worker
+    user: "{{ authentik_puid }}:{{ authentik_pgid }}"
+    env_file:
+      - .env
+    volumes:
+      - "{{ authentik_data_dir }}/data:/data"
+      - "{{ authentik_data_dir }}/certs:/certs"
+      - "{{ authentik_data_dir }}/custom-templates:/templates"
+      - "{{ authentik_blueprints_dir }}:/blueprints/custom"
+    shm_size: 512mb
+    depends_on:
+      authentik_postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
+{% if authentik_ldap_enabled %}
+  authentik_ldap:
+    image: ghcr.io/goauthentik/ldap:{{ authentik_image_tag }}
+    container_name: authentik-ldap
+    environment:
+      AUTHENTIK_HOST: http://authentik-server:9000
+      AUTHENTIK_INSECURE: "false"
+      AUTHENTIK_TOKEN: ${LDAP_OUTPOST_TOKEN}
+    depends_on:
+      - authentik_server
+    restart: unless-stopped
+
+{% endif %}
+  authentik_postgres:
+    image: {{ authentik_postgres_image }}
+    container_name: authentik-postgres
+    env_file:
+      - .env
+    volumes:
+      - "{{ authentik_postgres_data_dir }}:/var/lib/postgresql/data"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -d $${POSTGRES_DB} -U $${POSTGRES_USER}"]
+      interval: 30s
+      retries: 5
+      start_period: 20s
+      timeout: 5s
+    restart: unless-stopped
+
+networks:
+  default:
+    name: nas
+    external: true

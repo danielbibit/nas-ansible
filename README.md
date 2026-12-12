@@ -30,6 +30,7 @@ to implement a similar server, you can check the pre requisites section to get s
 * Cloudflare tunnel for public services
 * Reverse Proxy NGINX
 * Reverse Proxy with Traefik
+* Authentik - Identity provider for single sign-on
 * Tailscale - Remote access, the NAS also routes its local network
 
 ### Media and Downloads

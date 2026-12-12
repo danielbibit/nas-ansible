@@ -1,0 +1,161 @@
+---
+- name: Start stack
+  when: authentik_enabled is true
+  block:
+    - name: Make sure secrets are set
+      ansible.builtin.assert:
+        that:
+          - authentik_secret_key | default('', true) | length > 0
+          - authentik_postgres_password | default('', true) | length > 0
+        fail_msg: Set authentik_secret_key and authentik_postgres_password in the inventory
+
+    # Its only route is through Traefik, at authentik.<traefik_domain>
+    - name: Make sure Traefik is enabled
+      ansible.builtin.assert:
+        that:
+          - traefik_enabled | default(false)
+          - traefik_domain | default('', true) | length > 0
+        fail_msg: authentik is served by Traefik, set traefik_enabled and traefik_domain
+
+    - name: Make sure the LDAP outpost token is set
+      ansible.builtin.assert:
+        that: authentik_ldap_outpost_token | default('', true) | length > 0
+        fail_msg: Set authentik_ldap_outpost_token in the inventory
+      when: authentik_ldap_enabled
+
+    - name: Make sure email is set for password recovery
+      ansible.builtin.assert:
+        that: authentik_email_host | length > 0 and authentik_email_from | length > 0
+        fail_msg: Password recovery sends emails, set authentik_email_host and authentik_email_from
+      when: authentik_recovery_enabled
+
+    - name: Make sure nas default network exists
+      community.docker.docker_network:
+        name: nas
+        state: present
+
+    - name: Make sure directories exist
+      ansible.builtin.file:
+        path: "{{ item }}"
+        state: directory
+        owner: "{{ authentik_puid }}"
+        group: "{{ authentik_pgid }}"
+        mode: "0775"
+      loop:
+        - "{{ nas_docker_compose_dir }}/authentik"
+        - "{{ authentik_data_dir }}/data"
+        - "{{ authentik_data_dir }}/certs"
+        - "{{ authentik_data_dir }}/custom-templates"
+        - "{{ authentik_blueprints_dir }}"
+        - "{{ authentik_data_dir }}/data/media/public"
+
+    - name: Copy env file
+      ansible.builtin.template:
+        src: "{{ role_path }}/templates/env.j2"
+        dest: "{{ nas_docker_compose_dir }}/authentik/.env"
+        owner: "{{ nas_docker_uid }}"
+        group: "{{ nas_docker_gid }}"
+        mode: "0600"
+
+    - name: Copy compose file
+      ansible.builtin.template:
+        src: "{{ role_path }}/templates/docker-compose.yml"
+        dest: "{{ nas_docker_compose_dir }}/authentik/docker-compose.yml"
+        owner: "{{ nas_docker_uid }}"
+        group: "{{ nas_docker_gid }}"
+        mode: "0775"
+
+    - name: Start stack
+      community.docker.docker_compose_v2:
+        project_src: "{{ nas_docker_compose_dir }}/authentik"
+        state: present
+        pull: missing
+        remove_orphans: true
+
+    - name: Copy flow background
+      ansible.builtin.copy:
+        src: "{{ authentik_flow_background }}"
+        dest: "{{ authentik_data_dir }}/data/media/public/{{ authentik_flow_background | basename }}"
+        owner: "{{ authentik_puid }}"
+        group: "{{ authentik_pgid }}"
+        mode: "0644"
+      when: authentik_flow_background | length > 0
+
+    - name: Deploy brand blueprint
+      ansible.builtin.template:
+        src: "{{ role_path }}/templates/blueprints/brand.yaml"
+        dest: "{{ authentik_blueprints_dir }}/brand.yaml"
+        owner: "{{ authentik_puid }}"
+        group: "{{ authentik_pgid }}"
+        mode: "0644"
+      when: authentik_flow_background | length > 0
+
+    - name: Remove brand blueprint
+      ansible.builtin.file:
+        path: "{{ authentik_blueprints_dir }}/brand.yaml"
+        state: absent
+      when: authentik_flow_background | length == 0
+
+    - name: Deploy recovery blueprint
+      ansible.builtin.template:
+        src: "{{ role_path }}/templates/blueprints/recovery.yaml"
+        dest: "{{ authentik_blueprints_dir }}/recovery.yaml"
+        owner: "{{ authentik_puid }}"
+        group: "{{ authentik_pgid }}"
+        mode: "0644"
+      when: authentik_recovery_enabled
+
+    # Doesn't remove the flow or the link, delete the flow in the UI for that
+    - name: Remove recovery blueprint
+      ansible.builtin.file:
+        path: "{{ authentik_blueprints_dir }}/recovery.yaml"
+        state: absent
+      when: not authentik_recovery_enabled
+
+    - name: Deploy LDAP blueprint
+      ansible.builtin.template:
+        src: "{{ role_path }}/templates/blueprints/ldap.yaml"
+        dest: "{{ authentik_blueprints_dir }}/ldap.yaml"
+        owner: "{{ authentik_puid }}"
+        group: "{{ authentik_pgid }}"
+        mode: "0600"
+      when: authentik_ldap_enabled
+
+    - name: Remove LDAP blueprint
+      ansible.builtin.file:
+        path: "{{ authentik_blueprints_dir }}/ldap.yaml"
+        state: absent
+      when: not authentik_ldap_enabled
+
+    - name: Deploy Traefik route for authentik
+      ansible.builtin.template:
+        src: "{{ role_path }}/templates/traefik.yml"
+        dest: "{{ nas_docker_directory }}/traefik/dynamic/authentik.yml"
+        owner: "{{ nas_docker_uid }}"
+        group: "{{ nas_docker_gid }}"
+        mode: "0644"
+      when: traefik_enabled | default(false)
+
+- name: Stop stack
+  when: authentik_enabled is false
+  block:
+    - name: Check if compose directory exists
+      ansible.builtin.stat:
+        path: "{{ nas_docker_compose_dir }}/authentik"
+      register: _authentik_dir
+
+    - name: Tear down existing stack
+      community.docker.docker_compose_v2:
+        project_src: "{{ nas_docker_compose_dir }}/authentik"
+        state: absent
+      when: _authentik_dir.stat.exists and _authentik_dir.stat.isdir
+
+    - name: Remove compose files
+      ansible.builtin.file:
+        path: "{{ nas_docker_compose_dir }}/authentik"
+        state: absent
+
+    - name: Remove Traefik route for authentik
+      ansible.builtin.file:
+        path: "{{ nas_docker_directory }}/traefik/dynamic/authentik.yml"
+        state: absent

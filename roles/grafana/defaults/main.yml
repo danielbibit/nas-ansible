@@ -17,3 +17,14 @@ grafana_smtp_host: '{{ email_host }}:{{ email_port | default(587) }}'
 grafana_smtp_user: '{{ email_username }}'
 grafana_smtp_password: '{{ email_password }}'
 grafana_smtp_from: '{{ email_send_from }}'
+
+# Login with authentik (OIDC). The role also deploys the authentik side, as a blueprint.
+# Members of the users group log in as Viewers, the ones in the admins group as Grafana admins.
+# Users are matched by login, so a local user with the same email blocks the login.
+grafana_oauth_enabled: false
+grafana_oauth_client_id: grafana
+# Required when enabled, generate with: openssl rand -hex 32
+grafana_oauth_client_secret: ""
+grafana_oauth_authentik_url: "https://authentik.{{ traefik_domain | default('') }}"
+grafana_oauth_users_group: grafana-users
+grafana_oauth_admins_group: grafana-admins

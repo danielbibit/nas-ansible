@@ -1,0 +1,32 @@
+# {{ ansible_managed }}
+# Branding of the default brand, which serves every domain
+version: 1
+metadata:
+  name: brand
+entries:
+  # The brand and flows come from authentik's own default blueprints
+  - model: authentik_blueprints.metaapplyblueprint
+    attrs:
+      identifiers:
+        name: Default - Brand
+      required: true
+
+  - model: authentik_brands.brand
+    identifiers:
+      domain: authentik-default
+    attrs:
+      # A file name in the media storage, /data/media/public
+      branding_default_flow_background: {{ authentik_flow_background | basename }}
+
+  # authentik 2026.11 ignores the brand's background once a flow page loads: the flow API
+  # builds it without the request, so it falls back to the default image. Setting it on
+  # each flow works around that. Flows that don't exist are skipped.
+{% for slug in authentik_flow_background_flows %}
+  - model: authentik_flows.flow
+    identifiers:
+      slug: {{ slug }}
+    conditions:
+      - !Find [authentik_flows.flow, [slug, {{ slug }}]]
+    attrs:
+      background: {{ authentik_flow_background | basename }}
+{% endfor %}

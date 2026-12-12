@@ -12,3 +12,26 @@ jellyfin_web_port: 8096
 jellyfin_https_port: 8920
 jellyfin_quick_sync: true
 jellyfin_public: false
+
+# Login with authentik users through its LDAP outpost (authentik_ldap_enabled).
+# Installs the LDAP Authentication plugin and deploys a bind account and groups as a blueprint.
+# Users in jellyfin-users can log in, the ones in jellyfin-admins are made admins on each login.
+# Existing Jellyfin users keep their local password until their Authentication Provider
+# is changed to LDAP-Authentication, in the user's profile.
+jellyfin_ldap_enabled: false
+# Must target the running server version: https://repo.jellyfin.org/files/plugin/manifest.json
+jellyfin_ldap_plugin_version: "24.0.0.0"
+jellyfin_ldap_plugin_checksum: md5:1e34d0e48336187922622c35d938380c
+jellyfin_ldap_server: authentik-ldap
+jellyfin_ldap_port: 3389
+jellyfin_ldap_base_dn: "{{ authentik_ldap_base_dn | default('dc=ldap,dc=goauthentik,dc=io') }}"
+jellyfin_ldap_bind_username: jellyfin-ldap
+# Required when enabled, generate with: openssl rand -hex 32
+jellyfin_ldap_bind_password: ""
+jellyfin_ldap_users_group: jellyfin-users
+jellyfin_ldap_admins_group: jellyfin-admins
+# Library access for users created on their first LDAP login
+jellyfin_ldap_enable_all_folders: true
+
+_jellyfin_ldap_plugin_dir: '{{ jellyfin_config_dir }}/data/plugins/LDAP Authentication_{{ jellyfin_ldap_plugin_version }}'
+_jellyfin_ldap_config: '{{ jellyfin_config_dir }}/data/plugins/configurations/LDAP-Auth.xml'
