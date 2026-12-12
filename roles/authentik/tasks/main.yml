@@ -9,6 +9,14 @@
           - authentik_postgres_password | default('', true) | length > 0
         fail_msg: Set authentik_secret_key and authentik_postgres_password in the inventory
 
+    # Its only route is through Traefik, at authentik.<traefik_domain>
+    - name: Make sure Traefik is enabled
+      ansible.builtin.assert:
+        that:
+          - traefik_enabled | default(false)
+          - traefik_domain | default('', true) | length > 0
+        fail_msg: authentik is served by Traefik, set traefik_enabled and traefik_domain
+
     - name: Make sure the LDAP outpost token is set
       ansible.builtin.assert:
         that: authentik_ldap_outpost_token | default('', true) | length > 0

@@ -8,6 +8,13 @@
         fail_msg: Set immich_oauth_client_secret in the inventory
       when: immich_oauth_enabled
 
+    # The default URL is built from traefik_domain, and is broken without it
+    - name: Make sure the OAuth issuer URL is valid
+      ansible.builtin.assert:
+        that: (immich_oauth_issuer_url | urlsplit('hostname') | default('', true)) is not match('^authentik\\.?$')
+        fail_msg: Set traefik_domain, or immich_oauth_issuer_url to authentik's URL
+      when: immich_oauth_enabled
+
     - name: Make sure nas default network exists
       community.docker.docker_network:
         name: nas
