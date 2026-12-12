@@ -26,6 +26,13 @@
             that: jellyfin_ldap_bind_password | default('', true) | length > 0
             fail_msg: Set jellyfin_ldap_bind_password in the inventory
 
+        - name: Make sure authentik's LDAP outpost is enabled
+          ansible.builtin.assert:
+            that:
+              - authentik_enabled | default(false)
+              - authentik_ldap_enabled | default(false)
+            fail_msg: Jellyfin logs in through authentik's LDAP outpost, set authentik_enabled and authentik_ldap_enabled
+
         - name: Install lxml for the xml module
           ansible.builtin.apt:
             name: python3-lxml
@@ -38,13 +45,20 @@
             checksum: '{{ jellyfin_ldap_plugin_checksum }}'
             mode: "0644"
 
-        - name: Make sure LDAP plugin directory exists
+        # One by one, so the ones Jellyfin hasn't created yet aren't left owned by root
+        - name: Make sure plugin directories exist
           ansible.builtin.file:
-            path: '{{ _jellyfin_ldap_plugin_dir }}'
+            path: '{{ item }}'
             state: directory
             owner: '{{ jellyfin_puid }}'
             group: '{{ jellyfin_pgid }}'
             mode: "0775"
+          loop:
+            - '{{ jellyfin_config_dir }}'
+            - '{{ jellyfin_config_dir }}/data'
+            - '{{ jellyfin_config_dir }}/data/plugins'
+            - '{{ jellyfin_config_dir }}/data/plugins/configurations'
+            - '{{ _jellyfin_ldap_plugin_dir }}'
 
         - name: Extract LDAP plugin
           ansible.builtin.unarchive:
